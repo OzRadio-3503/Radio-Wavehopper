@@ -4,14 +4,14 @@ plugins {
 
 android {
     namespace 'com.billybobs.radiotuner'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId "com.billybobs.radiotuner"
         minSdk 26
-        targetSdk 34
-        versionCode 10
-        versionName "1.2.3"
+        targetSdk 36
+        versionCode 11
+        versionName "1.2.4"
     }
 
     buildTypes {

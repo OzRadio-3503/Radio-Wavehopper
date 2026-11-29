@@ -14,6 +14,9 @@ import android.os.Handler;
 import android.os.Looper;
 import android.provider.Settings;
 import android.view.KeyEvent;
+import android.view.ViewGroup;
+import android.view.WindowInsets;
+import android.widget.FrameLayout;
 import android.util.Log;
 import android.webkit.ConsoleMessage;
 import android.webkit.JavascriptInterface;
@@ -67,7 +70,15 @@ public class MainActivity extends Activity {
         }
 
         webView = new WebView(this);
-        setContentView(webView);
+        setContentView(buildEdgeToEdgeFrame(webView));
+
+        // Android 13+: Back goes through this callback (with targetSdk 36,
+        // Android 16 no longer calls onBackPressed at all). Older phones use
+        // onBackPressed below.
+        if (Build.VERSION.SDK_INT >= 33) {
+            getOnBackInvokedDispatcher().registerOnBackInvokedCallback(
+                    android.window.OnBackInvokedDispatcher.PRIORITY_DEFAULT, this::handleBack);
+        }
 
         WebSettings settings = webView.getSettings();
         settings.setJavaScriptEnabled(true);
@@ -100,6 +111,31 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new PlaybackBridge(), "AndroidBridge");
         webView.loadUrl("file:///android_asset/index.html");
+    }
+
+    /**
+     * Targeting Android 15+ (API 35/36), the app is drawn "edge to edge":
+     * behind the status bar, the navigation bar and the keyboard. This frame
+     * keeps the radio clear of them by padding the page by their size, and
+     * fills the gap with the app's background colour (as the status and
+     * navigation bar colours used to). Older Android versions still place the
+     * app between the bars themselves, so there the padding stays 0.
+     */
+    private ViewGroup buildEdgeToEdgeFrame(WebView page) {
+        FrameLayout frame = new FrameLayout(this);
+        frame.setBackgroundColor(0xFF120A1E);
+        frame.addView(page, new FrameLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
+        if (Build.VERSION.SDK_INT >= 35) {
+            frame.setOnApplyWindowInsetsListener((v, insets) -> {
+                android.graphics.Insets bars = insets.getInsets(
+                        WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+                android.graphics.Insets ime = insets.getInsets(WindowInsets.Type.ime());
+                v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+                return WindowInsets.CONSUMED;
+            });
+        }
+        return frame;
     }
 
     /** Runs a JS snippet in the page, e.g. a command forwarded from a notification/lock-screen tap. */
@@ -531,17 +567,30 @@ public class MainActivity extends Activity {
         }, "PickLogo").start();
     }
 
-    @Override
-    public void onBackPressed() {
-        // The Edit screen is a layer over the radio: Back closes it first.
+    /**
+     * Back: the Edit screen is a layer over the radio, so Back closes it
+     * first; otherwise the page goes back, or the app goes to the background
+     * (what Back does on the home screen of an app since Android 12).
+     * Android 13+ calls this through the OnBackInvokedCallback set up in
+     * onCreate; older versions through onBackPressed.
+     */
+    private void handleBack() {
         webView.evaluateJavascript("(window.__whEditOpen&&window.__whEditOpen())?(window.__whEditClose(),'1'):'0'", value -> {
             if (value != null && value.contains("1")) return;
             if (webView.canGoBack()) {
                 webView.goBack();
+            } else if (Build.VERSION.SDK_INT >= 33) {
+                moveTaskToBack(true);
             } else {
                 super.onBackPressed();
             }
         });
+    }
+
+    @Override
+    @SuppressWarnings("deprecation")
+    public void onBackPressed() {
+        handleBack();
     }
 
     @Override

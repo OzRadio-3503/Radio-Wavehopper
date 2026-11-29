@@ -732,6 +732,7 @@ public class RadioLibraryService extends MediaLibraryService {
         }
         player.prepare();
         player.play();
+        showNotice(StationLibrary.GROUPS[group][1]);
     }
 
     /**
@@ -812,7 +813,8 @@ public class RadioLibraryService extends MediaLibraryService {
      * list itself first, then each category shown with it (its stations that
      * aren't in the list), in dial order, wrapping round. Each section opens
      * on the last station played in it, or its first. Sections with nothing
-     * showing are skipped.
+     * showing are skipped. With only the list showing, the sections are the
+     * categories of its stations instead (thirds if they're all in one).
      */
     private void jumpListSection(int direction) {
         UserStations.Showing carList = UserStations.carShowing();
@@ -833,6 +835,20 @@ public class RadioLibraryService extends MediaLibraryService {
             if (!sec.isEmpty()) { labels.add(StationLibrary.GROUPS[g][1]); secs.add(sec); }
         }
         if (secs.isEmpty()) return;
+        // Only the chosen stations showing: go category by category through
+        // them (Sport, Talk, NSW ...), skipping categories with none chosen.
+        // Thirds only if they're all in one category.
+        boolean byGroup = false;
+        if (secs.size() == 1 && !first.isEmpty()) {
+            List<String> gLabels = new ArrayList<>();
+            List<List<Integer>> gSecs = new ArrayList<>();
+            for (int g = 0; g < StationLibrary.GROUPS.length; g++) {
+                List<Integer> sec = new ArrayList<>();
+                for (int i : first) if (StationLibrary.groupIndexFor(stations.get(i).freq) == g) sec.add(i);
+                if (!sec.isEmpty()) { gLabels.add(StationLibrary.GROUPS[g][1]); gSecs.add(sec); }
+            }
+            if (gSecs.size() > 1) { labels = gLabels; secs = gSecs; byGroup = true; }
+        }
         if (secs.size() == 1) { jumpListThird(secs.get(0), direction); return; }
         int current = currentStationIndex();
         int here = 0;
@@ -840,12 +856,13 @@ public class RadioLibraryService extends MediaLibraryService {
         int n = secs.size();
         int target = ((here + direction) % n + n) % n;
         List<Integer> sec = secs.get(target);
-        String key = KEY_LAST_IN_GROUP_PREFIX + (target == 0 && !first.isEmpty() ? "list:" + listName : labels.get(target));
+        String key = KEY_LAST_IN_GROUP_PREFIX + (!byGroup && target == 0 && !first.isEmpty() ? "list:" + listName : labels.get(target));
         int r = indexOfStationNamed(getSharedPreferences(PREFS, MODE_PRIVATE).getString(key, null));
         int idx = sec.contains(r) ? r : sec.get(0);
         DiagLog.log("carUI jumpListSection: " + labels.get(here) + " -> " + labels.get(target)
                 + " (" + stations.get(idx).name + (idx == r ? ", last played" : ", first") + ")");
         if (idx != current) tuneTo(idx);
+        showNotice(labels.get(target));
     }
 
     /**
@@ -914,6 +931,9 @@ public class RadioLibraryService extends MediaLibraryService {
         DiagLog.log("carUI jumpListThird: section " + (s + 1) + "/" + sections + " -> " + (target + 1)
                 + "/" + sections + " (" + stations.get(idx).name + ")");
         if (idx != current) tuneTo(idx);
+        // Name the category of the station landed on (the list's thirds
+        // aren't categories, so "1/3" meant little in the car).
+        showNotice(StationLibrary.GROUPS[StationLibrary.groupIndexFor(stations.get(idx).freq)][1]);
     }
 
     /** Whether any showing station is in this car band ("am", "fm" or "dabnet"). */
@@ -1019,6 +1039,8 @@ public class RadioLibraryService extends MediaLibraryService {
                 + " -> " + (target + 1) + "/" + sections + ", index " + current + " -> " + idx
                 + " (" + stations.get(idx).name + ")");
         tuneTo(idx);
+        String bandName = "am".equals(carBandFilter) ? "AM" : "fm".equals(carBandFilter) ? "FM" : "DAB+ & Internet";
+        showNotice(bandName + " · " + (target + 1) + "/" + sections);
     }
 
     /**
@@ -1971,8 +1993,8 @@ public class RadioLibraryService extends MediaLibraryService {
         if (carBandFilter != null) jumpBandRemembered();
     }
 
-    // ---- Band name after pressing the band button ----
-    /** Shown as the second line for BAND_NOTICE_MS after a band change; "" otherwise. */
+    // ---- Band or category name after the band button or « » ----
+    /** Shown as the second line for BAND_NOTICE_MS after a band change or a « » jump; "" otherwise. */
     private String bandNotice = "";
     private static final long BAND_NOTICE_MS = 5_000L;
     private final Runnable clearBandNotice = () -> {
@@ -1986,6 +2008,18 @@ public class RadioLibraryService extends MediaLibraryService {
         else if ("dabnet".equals(carBandFilter)) bandNotice = "DAB+ & Internet band";
         else bandNotice = "All bands";
         DiagLog.log("carUI band: " + bandNotice);
+        restartNoticeTimer();
+    }
+
+    /** Names the category (or third) « or » just landed on, like the band name above. */
+    private void showNotice(String text) {
+        if (text == null || text.isEmpty()) return;
+        bandNotice = text;
+        DiagLog.log("carUI notice: " + text);
+        restartNoticeTimer();
+    }
+
+    private void restartNoticeTimer() {
         songHandler.removeCallbacks(clearBandNotice);
         songHandler.postDelayed(clearBandNotice, BAND_NOTICE_MS);
         tellCarDetailsChanged();

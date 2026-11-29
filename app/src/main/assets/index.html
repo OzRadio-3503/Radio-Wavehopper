@@ -1043,7 +1043,8 @@
   // be left, show everything rather than an empty dial.
   const allStations = stations.slice();
   // The list that's on (null for All stations). With it on, the group
-  // buttons jump through it in thirds (see goToListSection).
+  // buttons jump through its categories (thirds if it has only one, see
+  // goToListSection).
   const showingList = userData.lists.find(l => l.name === userData.activeList) || null;
   const inShowingList = new Set(showingList ? showingList.stations : []);
   (function applyShowing(){
@@ -2635,12 +2636,14 @@
     // On the band dial (Real frequency only, or the CATEGORY / BAND button
     // on BAND) the speakers jump in thirds of the band and stay on the dial.
     if (realOnly || bandLock) return goToBandThird(direction);
-    if (showingList) return goToListSection(direction);
     const n = STATION_GROUPS.length;
     const here = groupIndexFor(currentFreq);
     // A category's first station (the first Australian one when AU only is
-    // on); categories with none are skipped.
+    // on); categories with none are skipped. With My phone stations on, only
+    // the chosen stations are here, so the speakers go through the categories
+    // you've chosen stations in; thirds only if they're all in one category.
     const firstOf = g => groupStations(g).find(allowed) || null;
+    if (showingList && STATION_GROUPS.filter((_, g) => firstOf(g)).length < 2) return goToListSection(direction);
     // Where a category opens: its remembered station if still there and
     // allowed, otherwise its first station.
     const openingOf = g => {
@@ -2660,8 +2663,8 @@
     if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
   }
 
-  // With My phone stations on there are no categories: the group buttons jump
-  // through the list in thirds (start, 1/3, 2/3, back to the start), in dial
+  // With My phone stations on and all of them in one category, the group
+  // buttons jump through the list in thirds (start, 1/3, 2/3, back to the start), in dial
   // order - the same as Android Auto. "Previous track" rule here:
   // from partway through a third, back goes to that third's start first.
   function goToListSection(direction){
@@ -3221,25 +3224,20 @@
     <div class="ed-head"><h2>SETTINGS</h2><button type="button" class="ed-close" id="edClose">CLOSE</button></div>
 
     <details class="ed-sec" id="secShow">
-      <summary><span class="t">STATIONS TO SHOW</span><span class="s" id="sumShow"></span></summary>
+      <summary><span class="t">PHONE</span><span class="s"><span id="sumShow"></span><span id="sumSleep"></span></span></summary>
       <div class="ed-body">
         <div class="ed-radios">
           <label><input type="checkbox" id="edRealOnly"> Browse by category</label>
         </div>
-        <div class="ed-note" style="margin-top:-6px">Sport, Talk, each state and country. The CATEGORY / BAND button switches to the real AM, FM and DAB+ dial. Untick to always use the real dial.</div>
-        <div class="ed-sub">PHONE</div>
+        <div class="ed-note" style="margin-top:-6px">Sport, Talk, each state and country. The CATEGORY / BAND button switches to the real AM, FM, DAB+ and Internet dial. Untick to always use the real dial.</div>
+        <div class="ed-sub">STATIONS</div>
         <div class="ed-radios">
           <label><input type="radio" name="edShowR" value=""> All stations</label>
           <label><input type="radio" name="edShowR" value="list"> <span>Only my chosen stations <span class="cnt" id="cntP"></span></span></label>
         </div>
         <button type="button" class="ed-btn" id="edPickP">CHOOSE STATIONS FOR THE PHONE…</button>
-        <div class="ed-sub">ANDROID AUTO</div>
-        <div class="ed-radios">
-          <label><input type="radio" name="edCarR" value=""> Same as phone</label>
-          <label><input type="radio" name="edCarR" value="*"> All stations</label>
-          <label><input type="radio" name="edCarR" value="list"> <span>Only my chosen stations <span class="cnt" id="cntC"></span></span></label>
-        </div>
-        <button type="button" class="ed-btn" id="edPickC">CHOOSE STATIONS FOR THE CAR…</button>
+        <div class="ed-note">With “Only my chosen stations”, nothing else shows. The speaker buttons then jump between the categories your stations are in, e.g. ABC Sports is in Sport, Forever Classic 60s in NSW (and ACT).</div>
+        <div id="edPhoneSlot">
         <div id="edListBox" hidden>
           <div class="ed-sub" id="edListTitle"></div>
           <label>ORDER<select id="edListSort"><option value="freq">By frequency</option><option value="az">A to Z</option></select></label>
@@ -3248,12 +3246,32 @@
           <div class="ed-row"><button type="button" class="ed-btn primary" id="edListSave">SAVE</button><button type="button" class="ed-btn" id="edListCancel">CANCEL</button></div>
         </div>
         <div class="ed-msg" id="edShowMsg"></div>
-        <div class="ed-note">With “Only my chosen stations”, nothing else shows. The speaker buttons then jump through them in thirds.</div>
+        </div>
+        <div class="ed-sub">SLEEP TIMER</div>
+        <label>DEFAULT SLEEP<select id="edSleep"><option value="0">Off</option><option value="10">10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="120">120 minutes</option></select></label>
+        <div class="ed-note">Starts when the radio plays on this phone. Not in Android Auto.</div>
+        <div class="ed-msg" id="edSleepMsg"></div>
+      </div>
+    </details>
+
+    <details class="ed-sec" id="secCar">
+      <summary><span class="t">ANDROID AUTO</span><span class="s" id="sumCar"></span></summary>
+      <div class="ed-body">
+        <div class="ed-sub">STATIONS</div>
+        <div class="ed-radios">
+          <label><input type="radio" name="edCarR" value=""> Same stations as the phone</label>
+          <label><input type="radio" name="edCarR" value="*"> All stations</label>
+          <label><input type="radio" name="edCarR" value="list"> <span>Only my chosen stations <span class="cnt" id="cntC"></span></span></label>
+        </div>
+        <button type="button" class="ed-btn" id="edPickC">CHOOSE STATIONS FOR THE CAR…</button>
+        <div id="edCarSlot"></div>
+        <div class="ed-sub">IN THE CAR</div>
+        <div class="ed-note">The band button: a grid for All (by category, e.g. Sport, Talk), then AM, FM and DAB (DAB+ and Internet stations together). On All, « » jump to the next category and show its name for a few seconds. On AM, FM or DAB, they jump a third of the way along the band and show which third, e.g. FM · 2/3. No sleep timer in the car.</div>
       </div>
     </details>
 
     <details class="ed-sec" id="secStation">
-      <summary><span class="t">ADD OR EDIT A STATION</span><span class="s" id="sumStation"></span></summary>
+      <summary><span class="t">STATIONS</span><span class="s" id="sumMine"></span></summary>
       <div class="ed-body">
         <div class="ed-row"><label style="flex:1 1 200px">EDIT A STATION<input type="search" id="edFind" autocomplete="off" placeholder="type a name or frequency"></label><button type="button" class="ed-btn" id="edCurBtn" style="flex:0 0 auto">THIS ONE</button></div>
         <div class="ed-list" id="edFindList"></div>
@@ -3290,20 +3308,8 @@
         <div class="ed-msg" id="edMsg"></div>
         <button type="button" class="ed-btn primary" id="edAdd">ADD STATION</button>
         <div class="ed-row" id="edEditBtns" hidden><button type="button" class="ed-btn" id="edDelete" style="color:var(--warn);border-color:var(--warn)">DELETE STATION</button><button type="button" class="ed-btn" id="edCancel">CANCEL</button></div>
-      </div>
-    </details>
-
-    <details class="ed-sec" id="secMine">
-      <summary><span class="t">YOUR STATIONS</span><span class="s" id="sumMine"></span></summary>
-      <div class="ed-body"><div class="ed-list" id="edList"></div></div>
-    </details>
-
-    <details class="ed-sec" id="secSleep">
-      <summary><span class="t">SLEEP TIMER</span><span class="s" id="sumSleep"></span></summary>
-      <div class="ed-body">
-        <label>DEFAULT SLEEP<select id="edSleep"><option value="0">Off</option><option value="10">10 minutes</option><option value="30">30 minutes</option><option value="60">60 minutes</option><option value="120">120 minutes</option></select></label>
-        <div class="ed-note">Starts when the radio plays on this phone. Not in Android Auto.</div>
-        <div class="ed-msg" id="edSleepMsg"></div>
+        <div class="ed-sub">YOUR STATIONS</div>
+        <div class="ed-list" id="edList"></div>
       </div>
     </details>
 
@@ -3733,9 +3739,19 @@
   const shownName = n => n === CAR_LIST ? 'the car’s chosen stations' : 'the phone’s chosen stations';
   let switchOnSave = false;    // picked "My … stations" before the list had any
   const showMsg = (t, c) => setMsg($('edShowMsg'), t, c);
+  // The station picker and its message are shared by the PHONE and ANDROID
+  // AUTO sections: move them into whichever one is being changed.
+  function placeShowUi(forCar){
+    const slot = $(forCar ? 'edCarSlot' : 'edPhoneSlot');
+    if ($('edListBox').parentElement === slot) return;
+    if (listEditing) closePicker();   // was open for the other side
+    setMsg($('edShowMsg'), '');
+    slot.appendChild($('edListBox')); slot.appendChild($('edShowMsg'));
+  }
   const listOf = name => userData.lists.find(l => l.name === name) || null;
   const countOf = name => (listOf(name) || { stations: [] }).stations.length;
   function saveShowing(okText, forCar){
+    placeShowUi(!!forCar);
     if (!persist()) { showMsg('Could not save. Try again.', 'warn'); return false; }
     dirty = true;
     if (okText) showMsg(okText + (forCar ? ' It takes effect the next time Android Auto connects.' : ' Close this screen to update the dial.'), 'ok');
@@ -3754,8 +3770,8 @@
     // The box is "Browse by category", so it's ticked when realOnly is off.
     $('edRealOnly').checked = userData.realOnly === false;
     $('sumShow').textContent = (userData.realOnly !== false ? 'Real dial only · ' : 'Categories · ')
-      + 'Phone: ' + (p ? 'Chosen stations' : 'All stations')
-      + ' · Car: ' + (c === 'list' ? 'Chosen stations' : c === '*' ? 'All stations' : 'Same as phone');
+      + (p ? 'Chosen stations' : 'All stations');
+    $('sumCar').textContent = c === 'list' ? 'Chosen stations' : c === '*' ? 'All stations' : 'Same stations as the phone';
     if (!editing) setAddToDefaults();
   }
   // A new station gets a ready-ticked "also choose it" only for a side that
@@ -3791,6 +3807,7 @@
   const titleFor = (name, n) => (name === PHONE_LIST ? 'STATIONS FOR THE PHONE' : 'STATIONS FOR THE CAR') + ' (' + n + ' ticked)';
   function openPicker(name, andSwitch){
     const l = listOf(name);
+    placeShowUi(name === CAR_LIST);
     listEditing = name; switchOnSave = !!andSwitch;
     $('edListBox').hidden = false;
     $('edListSort').value = l && l.sort === 'az' ? 'az' : 'freq';
@@ -3819,12 +3836,13 @@
       saveShowing('Android Auto shows only its chosen stations.', true);
     } else {
       userData.carList = r.value;
-      saveShowing(r.value === '*' ? 'Android Auto shows all stations.' : 'Android Auto shows the same as the phone.', true);
+      saveShowing(r.value === '*' ? 'Android Auto shows all stations.' : 'Android Auto shows the same stations as the phone.', true);
     }
   }));
   $('edRealOnly').addEventListener('change', () => {
     const before = userData.realOnly !== false;
     userData.realOnly = !$('edRealOnly').checked;
+    placeShowUi(false);
     if (!persist()) { userData.realOnly = before; renderShowing(); return showMsg('Could not save. Try again.', 'warn'); }
     dirty = true;
     showMsg(userData.realOnly ? 'Real dial only. Close this screen to tune by real frequency.'
@@ -3861,7 +3879,7 @@
   function renderSleep(){
     const m = userData.sleepDefault || 0;
     $('edSleep').value = String(m);
-    $('sumSleep').textContent = m ? 'Default: ' + m + ' minutes' : 'Default: off';
+    $('sumSleep').textContent = m ? ' · Sleep ' + m + ' min' : ' · Sleep off';
   }
   $('edSleep').addEventListener('change', () => {
     const before = userData.sleepDefault || 0;

@@ -46,30 +46,34 @@ Tap the button again (it now says **BAND**) to go back to categories.
 **Shortcuts.**
 - **Speakers:** in category mode the **right speaker** jumps to the next category
   and the **left speaker** to the previous one, back to the station you last
-  listened to there. (Their centre caps show skip arrows, and new users get a
-  short hint.) On the band dial (the button on **BAND**, or **Browse by
+  listened to there. With **Only my chosen stations** they go through just the
+  categories you've chosen stations in, skipping the rest (one Sport station
+  chosen: Sport lands straight on it). (Their centre caps show skip arrows, and
+  new users get a short hint.) On the band dial (the button on **BAND**, or **Browse by
   category** unticked), the right speaker jumps a
   third of the way along the band (start, 1/3, 2/3, then round again); the left
   goes back to the start of the current third, and a second tap goes to the
-  previous one.
+  previous one. With only your chosen stations, the thirds count just those.
 - **Hold the dial still** to magnify it for fine tuning.
 - **Hold the RADIO WAVEHOPPER badge** at the top to set the sleep timer (120, 60, 30, 10 minutes or off).
 - **AU only:** skips overseas stations.
 - **Shazam:** while a station is playing, tap it to identify the song.
 
 **Settings.** Tap the **pencil** icon at the top right.
-- **Stations to show:** Real frequency only on or off, and for the **phone**
-  and **Android Auto** separately: **All stations** or **Only my chosen
-  stations**. Use **Choose stations for the phone / car** to pick them, sorted
-  by frequency or A to Z.
-- **Add or edit a station:** enter the name, category, band and frequency (or
+- **Phone:** **Browse by category** on or off (off = always the real dial),
+  **All stations** or **Only my chosen stations** (use **Choose stations for
+  the phone** to pick them, sorted by frequency or A to Z), and a **default
+  sleep** timer that starts each time the radio plays on the phone.
+- **Android Auto:** **Same stations as the phone**, **All stations** or **Only
+  my chosen stations** (**Choose stations for the car**). "Same stations" means
+  the same stations, not the same way of tuning: the car has its own band
+  button.
+- **Stations:** to add or edit a station, enter the name, category, band and frequency (or
   DAB+ block), paste the **streaming URL**, and press **Test stream** to check it
   works. Enter the station's website to fetch its logo (with a preview), or upload
   one. Its place on the dial is chosen for you. To change a station, find it by
-  name or frequency and edit or delete it.
-- **Your stations:** the stations you've added.
-- **Sleep timer:** a **default sleep** that starts each time the radio plays on
-  the phone (not in Android Auto).
+  name or frequency and edit or delete it. **Your stations** lists the ones
+  you've added.
 - **Backup & reset:** save or share a backup, import one, or reset to the
   defaults. Deleting and resetting ask you to tap twice, so you can't do it by
   accident.
@@ -81,11 +85,15 @@ code rather than running it, so download the file (open it on GitHub and use the
 **Download raw file** button), then open it in Chrome on your computer or Chromebook.
 
 **Android Auto.** Next and previous step through the stations in frequency
-order. The double arrows jump between station groups, or a third of the way
-through when the car shows only your chosen stations. The band button
-switches between AM, FM, DAB+ & Internet and all bands, and the line under the
-station name shows which band you're on for a few seconds. On the steering
-wheel, **hold next or previous** to change band the same way. The car starts on
+order. On the grid (All), the double arrows jump between categories (with only
+your chosen stations, between the categories you've chosen stations in), back
+to the station you last played there. On AM, FM or DAB they jump a third of
+the way along the band. Either way, the line under the station name shows
+where you've landed for a few seconds ("Sport", "FM · 2/3"), then the song
+title comes back. The band button
+shows where you are: a **grid** for all stations by category, then **AM**,
+**FM** and **DAB** (DAB+ & Internet). Tap it to change, and the line under the
+station name shows the band for a few seconds. The car starts on
 the station you last had in the car (or the phone's, if that's newer and on your
 car list).
 
