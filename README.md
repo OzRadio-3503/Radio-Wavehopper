@@ -85,7 +85,7 @@ code rather than running it, so download the file (open it on GitHub and use the
 **Download raw file** button), then open it in Chrome on your computer or Chromebook.
 
 **Android Auto.** Next and previous step through the stations in frequency
-order. On the grid (All), the double arrows jump between categories (with only
+order. On the grid (All), next and previous go through the stations category by category, and the double arrows jump between categories (with only
 your chosen stations, between the categories you've chosen stations in), back
 to the station you last played there. On AM, FM or DAB they jump a third of
 the way along the band. Either way, the line under the station name shows

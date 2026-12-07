@@ -890,16 +890,54 @@ public class RadioLibraryService extends MediaLibraryService {
     private boolean stepWithinList(int direction) {
         if (carBandFilter != null || stations == null || stations.isEmpty()) return false;
         if (UserStations.carShowing() == null) return false;
-        List<Integer> order = listOrder();
+        List<Integer> order = categoryStepOrder();
+        boolean byGroup = order != null;
+        if (!byGroup) order = listOrder();
         int n = order.size();
         if (n == 0) return false;
         int current = currentStationIndex();
         int p = order.indexOf(current);
         int idx = p < 0 ? order.get(direction > 0 ? 0 : n - 1) : order.get(((p + direction) % n + n) % n);
-        DiagLog.log("carUI step list: " + (current >= 0 ? stations.get(current).name : "?")
+        DiagLog.log("carUI step list" + (byGroup ? " (by category)" : "") + ": "
+                + (current >= 0 ? stations.get(current).name : "?")
                 + " -> " + stations.get(idx).name + " [" + stations.get(idx).real + "]");
         if (idx != current) tuneTo(idx);
+        // Name the category when next/previous crosses into a new one.
+        if (byGroup && current >= 0) {
+            int gFrom = StationLibrary.groupIndexFor(stations.get(current).freq);
+            int gTo = StationLibrary.groupIndexFor(stations.get(idx).freq);
+            if (gFrom != gTo) showNotice(StationLibrary.GROUPS[gTo][1]);
+        }
         return true;
+    }
+
+    /**
+     * With only your chosen stations showing and them spread over more than
+     * one category, next/previous go category by category (in dial order,
+     * the same order as the double arrows), each category's stations by
+     * real frequency, so a category jump isn't undone by the next step.
+     * Null when that doesn't apply (categories shown with the list, or all
+     * chosen stations in one category): then the list's own order is used.
+     */
+    private List<Integer> categoryStepOrder() {
+        UserStations.Showing carList = UserStations.carShowing();
+        if (carList == null) return null;
+        java.util.Set<String> inList = new java.util.HashSet<>(carList.stations);
+        for (StationLibrary.Station st : stations) if (!inList.contains(st.name)) return null;
+        // Inside each category always by real frequency (AM, FM, DAB,
+        // Internet, low to high / A to Z), whatever the list's own sort.
+        java.util.Map<String, Integer> at = new java.util.HashMap<>();
+        for (int i = 0; i < stations.size(); i++) at.put(stations.get(i).name, i);
+        List<Integer> sorted = new ArrayList<>();
+        for (StationLibrary.Station st : sortedForList(stations, "freq")) sorted.add(at.get(st.name));
+        List<Integer> out = new ArrayList<>();
+        int groupsUsed = 0;
+        for (int g = 0; g < StationLibrary.GROUPS.length; g++) {
+            int before = out.size();
+            for (int i : sorted) if (StationLibrary.groupIndexFor(stations.get(i).freq) == g) out.add(i);
+            if (out.size() > before) groupsUsed++;
+        }
+        return groupsUsed > 1 ? out : null;
     }
 
     /**
