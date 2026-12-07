@@ -362,7 +362,7 @@ public final class StationLibrary {
         {"99.1", "Australia (national)"},
         {"99.2", "New Zealand"},
         {"99.7", "Pacific"},
-        {"99.9", "Singapore"},
+        {"99.9", "Asia"},
         {"100.0", "South Africa"},
         {"100.2", "UK"},
         {"100.4", "France"},
@@ -677,7 +677,7 @@ public final class StationLibrary {
         // ---- Pacific ----
         stations.add(new Station(99.7, "NC 1’ere", "89.0 FM", "https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3"));
         stations.add(new Station(99.8, "Gold FM Fiji", "100.2 FM", "https://icecast1.sere.plus/Gold"));
-        // ---- Singapore ----
+        // ---- Asia ----
         stations.add(new Station(99.9, "Gold FM Singapore", "90.5 FM", "https://28393.live.streamtheworld.com/GOLD905_PREM.aac"));
         // ---- South Africa ----
         stations.add(new Station(100.0, "Magic 828", "828 AM", "http://cast.fabrik.fm:8106/"));

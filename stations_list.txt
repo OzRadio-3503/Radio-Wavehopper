@@ -171,7 +171,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  99.70 MHz - NC 1’ere [89.0 FM · NC] (https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3)
  99.80 MHz - Gold FM Fiji [100.2 FM · FJ] (https://icecast1.sere.plus/Gold)
 
---- SINGAPORE ---
+--- ASIA ---
  99.90 MHz - Gold FM Singapore [90.5 FM · SG] (https://28393.live.streamtheworld.com/GOLD905_PREM.aac)
 
 --- SOUTH AFRICA ---

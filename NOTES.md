@@ -55,7 +55,7 @@ Same frequency, same name, same real frequency, same URL, same order, in both fi
   7. Western Australia
   8. Tasmania
   9. Northern Territory
-  10. Overseas and national stations by country: Australia (national), New Zealand, Pacific, Singapore, South Africa, UK, France, Germany, USA, each its own group (the headings are just the country name)
+  10. Overseas and national stations by country: Australia (national), New Zealand, Pacific, Asia (renamed from Singapore after 1.2.5), South Africa, UK, France, Germany, USA, each its own group (the headings are just the country name)
   11. Internet only
 
   Each group starts with a `// ---- Group ----` comment line, in both files.
