@@ -7,7 +7,8 @@ streams: commercial, community, sport, talk, music, and more.
 ## Features
 
 - **Browse by category (the default):** Sport, Talk, NSW/ACT and the other
-  states, New Zealand, UK, USA ... The **CATEGORY / BAND** button beside the
+  states, New Zealand, Asia, Europe, the Americas ... Internet-only stations sit in
+  the category of the place they come from. The **CATEGORY / BAND** button beside the
   presets switches to the real-frequency dial and back.
 - **Real-frequency dial:** AM, FM, DAB+ and NET bands, with each station at its
   real on-air frequency. Prefer it all the time? Untick **Browse by category**
@@ -70,7 +71,7 @@ Tap the button again (it now says **BAND**) to go back to categories.
   button.
 - **Stations:** to add or edit a station, enter the name, category, band and frequency (or
   DAB+ block), paste the **streaming URL**, and press **Test stream** to check it
-  works. Enter the station's website to fetch its logo (with a preview), or upload
+  works. A playlist link (.pls or .m3u) is fine: the app uses the stream inside it. Enter the station's website to fetch its logo (with a preview), or upload
   one. Its place on the dial is chosen for you. To change a station, find it by
   name or frequency and edit or delete it. **Your stations** lists the ones
   you've added.

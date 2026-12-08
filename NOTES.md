@@ -5,7 +5,7 @@ makes the app work is not obvious from the code, and several "tidy-ups" that
 look harmless would quietly bring old bugs back. Build instructions are in
 `README.md`.
 
-Last updated: 29 Nov 2026 (v1.2.3 released; targetSdk 36 for Google Play, car band letter icons, « » category names, chosen stations by category and tidier Settings, not yet released;
+Last updated: 9 Dec 2026 (1.2.7: Internet only category removed, see section 15; earlier: v1.2.3 released; targetSdk 36 for Google Play, car band letter icons, « » category names, chosen stations by category and tidier Settings, not yet released;
 dial layout 8). Several older sections below have been corrected in place; the newest behaviour
 is summarised in sections 10, 11 and 12.
 
@@ -55,8 +55,8 @@ Same frequency, same name, same real frequency, same URL, same order, in both fi
   7. Western Australia
   8. Tasmania
   9. Northern Territory
-  10. Overseas and national stations by country: Australia (national), New Zealand, Pacific, Asia (renamed from Singapore after 1.2.5), South Africa, UK, France, Germany, USA, each its own group (the headings are just the country name)
-  11. Internet only
+  10. Overseas and national stations: Australia (national), New Zealand, Pacific, Asia, Africa, Europe, Americas, each its own group. Since 1.2.6 (8 Dec 2026) the overseas ones are continents: Singapore renamed Asia, South Africa renamed Africa, UK + France + Germany merged into Europe (they were next to each other, so no dial keys moved), USA renamed Americas. Only the group starts/names changed; per-group "last station" memory (phone group_last, car last_in_group_) starts fresh for the renamed groups.
+  (There used to be an 11th group, Internet only, from 101.3 to the end of the dial. It was removed in 1.2.7: see section 15.)
 
   Each group starts with a `// ---- Group ----` comment line, in both files.
 - **The group list exists twice too:** `STATION_GROUPS` in `index.html` (for the speakers) and `GROUPS` in `StationLibrary.java` (for Android Auto's group buttons and the logo colours). Each entry is the group's name and its **first station's frequency**. If stations move, or a group is added, removed or renamed, update both lists to match the headings. The page warns in the browser console if a group start isn't on a station.
@@ -71,7 +71,7 @@ Same frequency, same name, same real frequency, same URL, same order, in both fi
 
 Presets (page `localStorage` `radio_presets`) and the car's last station (`SharedPreferences` `RadioAutoPrefs` → `last_station_id`, e.g. `station_88.5`) are saved **by frequency**. If stations shift, saved values must move too, or presets land on the wrong station.
 
-Each reshuffle gets a new layout number. The current layout is **8**.
+Each reshuffle gets a new layout number. The current layout is **10** on the phone page (`radio_layout`) and **9** in the car (`KEY_LAYOUT`): the page had an extra step 8 → 9 for Station X's old 90.08 spot, which the car never needed, so the two numbers are one apart.
 
 | Layout | Change |
 |---|---|
@@ -82,8 +82,9 @@ Each reshuffle gets a new layout number. The current layout is **8**.
 | 5 → 6 | SKY News Radio moved to 88.9 to group with Australian talk/news; international talk shifted up |
 | 6 → 7 | Stations reordered within sections by real frequency (AM/FM/DAB/Internet) |
 | 7 → 8 | Pop 91.3 moved from Internet only into USA as 91.3 FM (KMHS, Coos Bay, Oregon) |
+| page 9 → 10, car 8 → 9 | Internet only removed: Powerzone 101.6 → 99.16, The Fresh Mix 102.1 → 99.17 (Australia national), Retro Hit Radio 101.8 → 99.68 (NZ), Retro Stream 101.9 → 93.34 and Station X 102.0 → 93.36 (NSW). The US ones kept their spots (now Americas). |
 
-To add layout 9:
+To add the next layout (the steps below were written for 9; use the next numbers):
 1. Make the station changes in **both** files, and update both group lists if any group's first station changed.
 2. Build an **old → new frequency map** covering only the stations that moved.
 3. **Page** (`migratePresets()` in `index.html`):
@@ -191,7 +192,7 @@ A small station change that doesn't shift anything doesn't need a new layout: sw
 | Where | Key | What |
 |---|---|---|
 | Page `localStorage` | `radio_presets` | Preset frequencies |
-| Page `localStorage` | `radio_layout` | Which dial layout the presets match (currently `'8'`) |
+| Page `localStorage` | `radio_layout` | Which dial layout the presets match (currently `'10'`) |
 | Page `localStorage` | `show_real_freq` | Old real-frequency toggle; no longer read (left in place, harmless) |
 | Page `localStorage` | `au_only`, `band_last` | AU only, last station per band |
 | Page `localStorage` | `speaker_hint` | New-install speaker hint: launches shown so far (1-3), or `done` |
@@ -355,7 +356,7 @@ Seen with **Browse by category** ticked (Real frequency only off, the default fo
 
 - **The dial window shows the station's category** instead of a dial: a short name in big letters, a caption for the states, and a row of dots for that category's stations (current one pink, overseas ones dimmed with AU only).
   - Short names (`SHORT_GROUP` / `groupLabel()`): SPORT, TALK, NSW/ACT, VIC, QLD, SA, WA, TAS, NT, AUSTRALIA, NZ, PACIFIC, SINGAPORE, S. AFRICA, UK, FRANCE, GERMANY, USA, INTERNET. A new group without an entry shows its name in capitals.
-  - The caption is the part of the `STATION_GROUPS` name after " – " ("MUSIC & COMMUNITY" for the states). Every other group shows "MUSIC", except Sport and Talk, which have no caption: overseas talk and sport stations sit in the Talk and Sport groups, so the country groups, Australia (national) and Internet only are music. Keep it that way when adding stations.
+  - The caption is the part of the `STATION_GROUPS` name after " – " ("MUSIC & COMMUNITY" for the states). Sport and Talk show "GLOBAL" (since 1.2.7; they had no caption before), because overseas talk and sport stations sit in those two groups. Every other group shows "MUSIC": the country groups and Australia (national) are music. Keep it that way when adding stations.
   - Dragging along the dots tunes within the category the drag started in (`groupDialTo()`); the arrows and speakers move between categories as before.
 - **Band Lock on** brings the real AM/FM/DAB+ dial or the Internet panel back. `setBandLock()` now redraws the window (`updateDial()`), which picks `'cat'` when unlocked.
 - **The old app dial** (`#ruler`, 87.50–102.10 with its numbers) is kept in the page but always hidden. Its frequencies still key presets, the car's last station, user stations and the layout migrations, so don't remove them.
@@ -393,3 +394,23 @@ Google Play requires new apps and updates to target API 36 (since 31 Aug 2026). 
 - **« » name where they land** (car): the second line shows the category ("Sport", "NSW (and ACT)"), the list section, or the band third ("FM · 2/3") for 5 s, then the song title again. `showNotice()` shares `bandNotice` and its timer with the band button's "FM band" (`showBandNotice()`, `restartNoticeTimer()`). Tested in the car 29 Nov 2026.
 - **Chosen stations by category** (phone and car): with "Only my chosen stations", the speakers / « » now step through the categories that have chosen stations, skipping empty ones, each opening on the last station played in it; thirds of the list only if all chosen stations are in one category. Phone: `goToGroupStep()` (the page's `stations` are already cut down to the list, so empty categories skip themselves; `goToListSection()` is now only the one-category fallback). Car: `jumpListSection()` splits the list by category (`byGroup`, memory key = the group name), `jumpListThird()` as the fallback, named by the landed station's category. Band mode (AM/FM/DAB) is unchanged: thirds of the band, counting only chosen stations. Tested on the phone and in the car 29 Nov 2026.
 - **Next/previous by category with chosen stations** (car, after 1.2.4, not yet released): on All with only the chosen stations showing, next/previous used to follow the list's sort (by frequency: AM, then FM...), which jumped between categories straight after a « » jump (log 7 Dec 2026: Talk -> 2EC (NSW) -> The Sound (NZ) -> 4BRZ (QLD)). Now `stepWithinList()` uses `categoryStepOrder()`: categories in dial order (same as « »), real frequency inside each (AM, FM, DAB, Internet, low to high / A to Z, whatever the list's sort), flowing into the next category at the end, and naming the category (`showNotice`) when it crosses into a new one. Only when the list's stations span more than one category; otherwise the list's own order as before. The car's browse list order is unchanged, and AM/FM/DAB band mode still steps by real frequency.
+
+## 14. Changes for 1.2.6 (not yet released): continents, country list
+
+- **Continent categories** (see list item 10 above): Asia, Africa, Europe, Americas in `STATION_GROUPS` (index.html) and `StationLibrary.GROUPS`; `SHORT_GROUP` labels ASIA, AFRICA, EUROPE, AMERICAS. No station keys moved, no migration.
+- **Country list in the add/edit form** (`REGIONS`): Australia, the states and New Zealand first, then "Other / not shown" (saved as an empty code), then every country A to Z. Names come from the phone (`Intl.DisplayNames`), codes from `WORLD_CODES`; GB is stored as "UK" to match the existing stations. The box is labelled COUNTRY / STATE (summary "MORE: COUNTRY / STATE").
+- For continent categories (`CONTINENTS`: Pacific, Asia, Africa, Europe, Americas) the country box is always shown, opened automatically and starts on Other, so the right country gets picked (previously Asia filled in SG silently, e.g. Chilli Radio, which is Thai). Australian categories, Australia (national) and New Zealand still fill it in (`REGION_FOR_GROUP`); Internet only starts on Australia as before.
+- Each continent category only offers its own countries (`CONTINENT_CODES`, Other first, using the same hide-the-options approach as NSW/ACT); Internet only offers the whole list. Saudi Arabia is stored as KSA because SA is South Australia (and would count as Australian for AU ONLY).
+- The code shows on the display after the band ("STREAM · TH"). Existing stations keep their code until edited.
+- **.pls / .m3u playlist links** (`PlaylistResolver.java`, bridge `resolvePlaylist`): many station sites give a playlist file instead of the stream, which the players can't open. When such a link is tested or saved in Settings, the app downloads it once (6 s timeout, 64 KB max), takes the first `FileN=` (.pls) or first http line (.m3u), puts that address in the box and saves it, with a note "That was a playlist link...". HLS (.m3u8, or an .m3u containing #EXT-X-) is left alone. Only in the app (not in a desktop browser preview). Logged as "playlist: ... -> ...".
+
+## 15. Changes for 1.2.7 (not yet released): Internet only category removed
+
+- The **Internet only** group (101.3 to the end) is gone from `STATION_GROUPS`, `StationLibrary.GROUPS`, `SHORT_GROUP` and `ASK_COUNTRY`. Its stations went to where they come from: the US ones (Aircheck Radio, Alt Boss Gold, Casey Kasem Classic AT40, Radio Free Phoenix) kept their keys and are now the end of **Americas**; Powerzone and The Fresh Mix → Australia (national) 99.16/99.17; Retro Hit Radio → New Zealand 99.68; Retro Stream and Station X → NSW 93.34/93.36. Their `real` stays "Internet only" (the readout still shows the stream panel).
+- **Presets:** `migratePresets` layout 10 (`L9_TO_L10`, exact two-decimal match). The default preset 2 is now 99.17 (The Fresh Mix) instead of 102.1.
+- **Edits and hidden stations:** `LEGACY_KEY_NAMES` (page and `UserStations.java`) has the five old keys, so `rekeySavedEdits` follows them by name. A built-in the listener had moved *within* the old block loses that move (it would otherwise stay in Americas).
+- **Listeners' own stations at 101.3+:** on the first load after the update (`radio_layout` < 10, read in `mergeUserStations` before `migratePresets` saves 10) each one moves to the category of its country (`homeGroupFor`: AU states → their state, NZ → New Zealand, a continent's country → that continent via `CONTINENT_CODES`, US and the rest of the Americas stay, AU / Other / blank → Australia national), at a free spot via `freeSlot`. Presets follow through the usual `remap`. The car picks the new spots up when the phone saves them, so a tester should open the app on the phone once after updating.
+- `CONTINENT_CODES` moved into the first script (needed by `mergeUserStations`) and is passed to the edit screen through `window.__wh`.
+- **Car:** `layout9FreqFor` / `LAYOUT8_TO_LAYOUT9` in `StationLibrary`; `migrateSavedStation` now stops at layout 9. The yellow logo colour for Internet only is spare.
+- Tested in headless Chrome with layout-9 data: presets 102.1/101.6/102.0 moved to 99.17/99.16/93.36, an NSW own station at 101.35 → NSW, a JP one → Asia, a blank-country one → Australia (national), a US one stayed; hidden Retro Hit Radio and an edited Station X followed; a second load changes nothing. Java and page station lists compared equal (165 stations).
+- **Sport and Talk captions:** the category window now shows "GLOBAL" under SPORT and TALK (`groupLabel`), instead of nothing.

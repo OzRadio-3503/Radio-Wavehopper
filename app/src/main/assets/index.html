@@ -489,7 +489,7 @@
       </div>
       <div class="presets-row" style="display:flex; justify-content:center; gap:16px; margin-top:10px;">
         <button class="preset-btn" data-index="0" data-freq="100.2" title="Preset 1 (Hold to save)" style="width:52px; height:52px; border-radius:50%; background:linear-gradient(145deg, #2a2a2e, #18181b); border:2px solid #4dffb0; color:#4dffb0; font-family:'Share Tech Mono',monospace; font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.15), 0 0 10px rgba(77,255,176,0.4); transition:transform 0.1s ease;">1</button>
-        <button class="preset-btn" data-index="1" data-freq="102.1" title="Preset 2 (Hold to save)" style="width:52px; height:52px; border-radius:50%; background:linear-gradient(145deg, #2a2a2e, #18181b); border:2px solid #ff2d95; color:#ff2d95; font-family:'Share Tech Mono',monospace; font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.15), 0 0 10px rgba(255,45,149,0.4); transition:transform 0.1s ease;">2</button>
+        <button class="preset-btn" data-index="1" data-freq="99.17" title="Preset 2 (Hold to save)" style="width:52px; height:52px; border-radius:50%; background:linear-gradient(145deg, #2a2a2e, #18181b); border:2px solid #ff2d95; color:#ff2d95; font-family:'Share Tech Mono',monospace; font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.15), 0 0 10px rgba(255,45,149,0.4); transition:transform 0.1s ease;">2</button>
         <button class="preset-btn" data-index="2" data-freq="101.5" title="Preset 3 (Hold to save)" style="width:52px; height:52px; border-radius:50%; background:linear-gradient(145deg, #2a2a2e, #18181b); border:2px solid #00e5ff; color:#00e5ff; font-family:'Share Tech Mono',monospace; font-size:18px; font-weight:700; cursor:pointer; display:flex; align-items:center; justify-content:center; box-shadow:0 4px 10px rgba(0,0,0,0.6), inset 0 2px 3px rgba(255,255,255,0.15), 0 0 10px rgba(0,229,255,0.4); transition:transform 0.1s ease;">3</button>
         <button id="bandLockBtn" type="button" disabled aria-pressed="false" title="Switch between categories and the band dial">
           <svg class="ic-cat" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/></svg>
@@ -588,6 +588,8 @@
     {freq:93.1, name:"2BBB Bellingen", real:"107.3 FM", cc:"NSW", url:"https://23163.live.streamtheworld.com/2BBBAAC.aac"},
     {freq:93.2, name:"2EAR Moruya", real:"107.5 FM", cc:"NSW", url:"https://23193.live.streamtheworld.com/2EARAAC.aac"},
     {freq:93.3, name:"2OCW Orange", real:"107.5 FM", cc:"NSW", url:"https://stream2.cnmns.net/orange1035"},
+    {freq:93.34, name:"Retro Stream (weekends only)", real:"Internet only", cc:"NSW", url:"http://retrostream.duckdns.org:8000/retro_stream_aac"},
+    {freq:93.36, name:"Station X", real:"Internet only", cc:"NSW", url:"https://us01.xrn.com.au/listen/stx/StxSd"},
     // ---- Victoria ----
     {freq:93.4, name:"3MFM", real:"88.1 FM", cc:"VIC", url:"http://listen.southcoastfm.au:881/aac"},
     {freq:93.5, name:"Southern FM", real:"88.3 FM", cc:"VIC", url:"https://stream.swifthosting.com.au/;?type=http&nocache=6846"},
@@ -657,6 +659,8 @@
     {freq:99.1, name:"Triple M Classic Rock", real:"DAB only", cc:"VIC", dab:"9A", url:"https://sa47.scastream.com.au/live/2classicrock_128.stream/playlist.m3u8", hls:true},
     {freq:99.12, name:"Triple J Hottest", real:"DAB only", cc:"AU", dab:"9C", url:"https://mediaserviceslive.akamaized.net/hls/live/2109455/triplejhottest/v0-221.m3u8", hls:true},
     {freq:99.15, name:"Yacht Rock", real:"Internet only", cc:"AU", url:"http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8", hls:true},
+    {freq:99.16, name:"Powerzone", real:"Internet only", cc:"AU", url:"https://listen2.streamaudio.co:8090/stream1.mp3"},
+    {freq:99.17, name:"The Fresh Mix", real:"Internet only", cc:"AU", url:"https://streaming.starterfm.com/listen/freshmix/mix192"},
     // ---- New Zealand ----
     {freq:99.2, name:"Radio Dunedin", real:"1305 AM", cc:"NZ", url:"https://stream.radioaotearoa.com/hls/RadioDunedin.m3u8", hls:true},
     {freq:99.3, name:"Brian FM Oamaru", real:"88.8 FM", cc:"NZ", url:"https://das-edge53-sa48-futuri-dal03.cdnstream.com/7654_128k.aac"},
@@ -665,22 +669,23 @@
     {freq:99.6, name:"Channel X Queenstown", real:"91.2 FM", cc:"NZ", url:"https://mediaworks.streamguys1.com/chx_net_icy"},
     {freq:99.62, name:"The Breeze Auckland", real:"93.4 FM", cc:"NZ", url:"https://mediaworks.streamguys1.com/breeze-akl-high_icy"},
     {freq:99.65, name:"The Sound Auckland", real:"93.8 FM", cc:"NZ", url:"https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8", hls:true},
+    {freq:99.68, name:"Retro Hit Radio", real:"Internet only", cc:"NZ", url:"https://riphel02.radioca.st/stream"},
     // ---- Pacific ----
     {freq:99.7, name:"NC 1’ere", real:"89.0 FM", cc:"NC", url:"https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3"},
     {freq:99.8, name:"Gold FM Fiji", real:"100.2 FM", cc:"FJ", url:"https://icecast1.sere.plus/Gold"},
     // ---- Asia ----
     {freq:99.9, name:"Gold FM Singapore", real:"90.5 FM", cc:"SG", url:"https://28393.live.streamtheworld.com/GOLD905_PREM.aac"},
-    // ---- South Africa ----
+    // ---- Africa ----
     {freq:100.0, name:"Magic 828", real:"828 AM", cc:"ZA", url:"http://cast.fabrik.fm:8106/"},
     {freq:100.1, name:"LM Radio", real:"87.8 FM", cc:"ZA", url:"https://ukwestb.streaming.broadcast.radio/lmradio"},
-    // ---- UK ----
+    // ---- Europe: UK ----
     {freq:100.2, name:"Radio Caroline", real:"648 AM", cc:"UK", url:"https://stream.radiocaroline.net/rc128/stream.mp3"},
     {freq:100.3, name:"BBC Radio 2", real:"89.1 FM", cc:"UK", url:"https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/cfs/bbc_radio_two.m3u8", hls:true},
-    // ---- France ----
+    // ---- Europe: France ----
     {freq:100.4, name:"FIP Marseille", real:"90.9 FM", cc:"FR", url:"https://icecast.radiofrance.fr/fip-midfi.mp3"},
-    // ---- Germany ----
+    // ---- Europe: Germany ----
     {freq:100.5, name:"Rock Antenne", real:"DAB only", cc:"DE", dab:"5D", url:"https://mp3channels.webradio.antenne.de/rockantenne"},
-    // ---- USA ----
+    // ---- Americas: USA ----
     {freq:100.6, name:"KBRW", real:"680 AM", cc:"US", url:"https://tektite.streamguys1.com:5345/live"},
     {freq:100.7, name:"KOTZ", real:"720 AM", cc:"US", url:"https://17643.live.streamtheworld.com/KOTZAM.mp3"},
     {freq:100.8, name:"WION", real:"1430 AM", cc:"US", url:"http://das-edge11-live365-dal03.cdnstream.com/a83993"},
@@ -688,16 +693,11 @@
     {freq:101.0, name:"WFMU", real:"91.1 FM", cc:"US", url:"http://stream0.wfmu.org/freeform-high.aac"},
     {freq:101.1, name:"Pop 91.3", real:"91.3 FM", cc:"US", url:"http://streaming.live365.com/a25253"},
     {freq:101.2, name:"WLNG", real:"92.1 FM", cc:"US", url:"http://cast6.asurahosting.com/proxy/barkoutl/stream"},
-    // ---- Internet only ----
+    // ---- Americas: internet only ----
     {freq:101.3, name:"Aircheck Radio", real:"Internet only", cc:"US", url:"http://sonic.radiostream.ca/8034/stream"},
     {freq:101.4, name:"Alt Boss Gold", real:"Internet only", cc:"US", url:"http://ais-sa3.cdnstream1.com/2713_128.mp3"},
     {freq:101.5, name:"Casey Kasem Classic AT40", real:"Internet only", cc:"US", url:"https://stream.revma.ihrhls.com/zc6545"},
-    {freq:101.6, name:"Powerzone", real:"Internet only", cc:"AU", url:"https://listen2.streamaudio.co:8090/stream1.mp3"},
     {freq:101.7, name:"Radio Free Phoenix", real:"Internet only", cc:"US", url:"https://s6.reliastream.com/proxy/radiofre?mp=/stream"},
-    {freq:101.8, name:"Retro Hit Radio", real:"Internet only", cc:"NZ", url:"https://riphel02.radioca.st/stream"},
-    {freq:101.9, name:"Retro Stream (weekends only)", real:"Internet only", cc:"NSW", url:"http://retrostream.duckdns.org:8000/retro_stream_aac"},
-    {freq:102.0, name:"Station X", real:"Internet only", cc:"NSW", url:"https://us01.xrn.com.au/listen/stx/StxSd"},
-    {freq:102.1, name:"The Fresh Mix", real:"Internet only", cc:"AU", url:"https://streaming.starterfm.com/listen/freshmix/mix192"},
   ];
 
   // DAB+ Band III blocks (MHz). Australian capitals use 9A-9C; the UK national
@@ -801,7 +801,10 @@
   // to that station's new key - or dropped if the station is gone - before it
   // is applied. Entries saved before names existed are matched here by the key
   // they were saved under; LEGACY_KEY_NAMES lists built-ins that have moved.
-  const LEGACY_KEY_NAMES = { '90.08': 'Station X', '87.50': 'talkSPORT', '99.10': 'Triple J Hottest' };
+  const LEGACY_KEY_NAMES = { '90.08': 'Station X', '87.50': 'talkSPORT', '99.10': 'Triple J Hottest',
+    // Internet only category removed (layout 10): these moved to their own regions.
+    '101.60': 'Powerzone', '101.80': 'Retro Hit Radio', '101.90': 'Retro Stream (weekends only)',
+    '102.00': 'Station X', '102.10': 'The Fresh Mix' };
   let userDataChanged = !!userData._migrated || !!userData._defaulted;
   delete userData._migrated;
   delete userData._defaulted;
@@ -826,6 +829,8 @@
       if (hadEdit && !userData.edited[t._key]) {
         userData.edited[t._key] = hadEdit;
         if (typeof hadEdit.freq === 'number' && Math.abs(hadEdit.freq - t.freq) < 1e-6) delete hadEdit.freq;
+        // Moved within the old Internet only block: it's in a new category now, so back to its own spot.
+        if (typeof hadEdit.freq === 'number' && hadEdit.freq >= 101.3 - 1e-9 && t.freq < 101.3) delete hadEdit.freq;
       }
       userData.names[t._key] = expected;
     });
@@ -864,16 +869,22 @@
     {name:"New Zealand", start:99.2},
     {name:"Pacific", start:99.7},
     {name:"Asia", start:99.9},
-    {name:"South Africa", start:100.0},
-    {name:"UK", start:100.2},
-    {name:"France", start:100.4},
-    {name:"Germany", start:100.5},
-    {name:"USA", start:100.6},
-    {name:"Internet only", start:101.3}
+    {name:"Africa", start:100.0},
+    {name:"Europe", start:100.2},
+    {name:"Americas", start:100.6}
   ];
   STATION_GROUPS.forEach(g => {
     if (!stations.some(s => Math.abs(s.freq - g.start) < 0.001)) console.warn('[radio] group start not on a station:', g);
   });
+  // Countries in each continent category: the add/edit form offers these
+  // (Other first), and listeners' old Internet only stations are filed by them.
+  const CONTINENT_CODES = {
+    'Pacific': 'AS CK FJ FM GU KI MH MP NC NF NR NU PF PG PN PW SB TK TO TV VU WF WS',
+    'Asia': 'AE AF AM AZ BD BH BN BT CN CY GE HK ID IL IN IQ IR JO JP KG KH KP KR KW KZ LA LB LK MM MN MO MV MY NP OM PH PK PS QA KSA SG SY TH TJ TL TM TR TW UZ VN YE',
+    'Africa': 'AO BF BI BJ BW CD CF CG CI CM CV DJ DZ EG EH ER ET GA GH GM GN GQ GW KE KM LR LS LY MA MG ML MR MU MW MZ NA NE NG RE RW SC SD SH SL SN SO SS ST SZ TD TG TN TZ UG YT ZA ZM ZW',
+    'Europe': 'AD AL AT AX BA BE BG BY CH CZ DE DK EE ES FI FO FR UK GG GI GR HR HU IE IM IS IT JE LI LT LU LV MC MD ME MK MT NL NO PL PT RO RS RU SE SI SK SM UA VA XK',
+    'Americas': 'AG AI AR AW BB BL BM BO BQ BR BS BZ CA CL CO CR CU CW DM DO EC FK GD GF GL GP GT GY HN HT JM KN KY LC MF MQ MS MX NI PA PE PM PR PY SR SV SX TC TT US UY VC VE VG VI'
+  };
 
 
   // Merge the listener's own stations into the dial, so an app update that adds
@@ -951,9 +962,31 @@
     });
 
     // 3. hand-added stations
+    // Before layout 10 there was an "Internet only" category from 101.3 to the
+    // end of the dial. It's gone, so a listener's station there moves to the
+    // category of its country (American ones stay put: that's now Americas).
+    let oldLayout = 10;
+    try { oldLayout = Number(localStorage.getItem('radio_layout') || '1') || 1; } catch (e) {}
+    const AU_STATE_GROUP = { NSW: 'NSW', ACT: 'NSW', VIC: 'Victoria', QLD: 'Queensland', SA: 'South Australia',
+      WA: 'Western Australia', TAS: 'Tasmania', NT: 'Northern Territory' };
+    const groupIndex = name => STATION_GROUPS.findIndex(gr => gr.name === name);
+    function homeGroupFor(cc){
+      cc = String(cc || '').toUpperCase();
+      if (cc in AU_STATE_GROUP) return STATION_GROUPS.findIndex(gr => gr.name.startsWith(AU_STATE_GROUP[cc] + ' '));
+      if (cc === 'NZ') return groupIndex('New Zealand');
+      for (const k of Object.keys(CONTINENT_CODES)) if (CONTINENT_CODES[k].split(' ').includes(cc)) return groupIndex(k);
+      return groupIndex('Australia (national)');      // AU, Other or not set
+    }
     userData.added.slice().sort((a, b) => a.freq - b.freq).forEach(u => {
       const st = Object.assign({ user: true }, u);
       Object.defineProperty(st, '_rec', { value: u });   // its saved record (not saved itself)
+      if (oldLayout < 10 && u.freq >= 101.3 - 1e-9) {
+        const g = homeGroupFor(u.cc);
+        if (g >= 0 && g !== groupOf(u.freq)) {
+          const f = freeSlot(Object.assign({}, st, { freq: STATION_GROUPS[g].start + 0.01 }), placed);
+          if (f !== null) { remap.push([u.freq, f]); u.freq = f; st.freq = f; userDataChanged = true; }
+        }
+      }
       if (clashes(st, placed.concat([st]))) {
         const f = freeSlot(st, placed);
         if (f !== null) {
@@ -1129,11 +1162,12 @@
     const L4_TO_L5 = {"88.2":"88.4","88.3":"88.5","88.4":"88.6","88.5":"88.7","88.6":"88.8","88.7":"88.9","88.8":"89.0","88.9":"89.1","89.0":"89.2","89.1":"89.3","89.2":"89.4","89.3":"89.5","89.4":"89.6","89.5":"89.7","89.6":"89.8","89.7":"89.9","89.8":"90.0","89.9":"90.1","90.0":"90.2","90.1":"90.3","90.2":"90.4","90.3":"90.5","90.4":"90.6","90.5":"90.7","90.6":"90.8","90.7":"90.9","90.8":"91.0","90.9":"91.1","91.0":"91.2","91.1":"91.3","91.2":"91.4","91.3":"91.5","91.4":"91.6","91.5":"91.7","91.6":"91.8","91.7":"91.9","91.8":"92.0","91.9":"92.1","92.0":"92.2","92.1":"92.3","92.2":"92.4","92.3":"92.5","92.4":"92.6","92.5":"92.7","92.6":"92.8","92.7":"92.9","92.8":"93.0","92.9":"93.1","93.0":"93.2","93.1":"93.3","93.2":"93.4","93.3":"93.5","93.4":"93.6","93.5":"93.7","93.6":"93.8","93.7":"93.9","93.8":"94.0","93.9":"94.1","94.0":"94.2","94.1":"94.3","94.2":"94.4","94.3":"94.5","94.4":"94.6","94.5":"94.7","94.6":"94.8","94.7":"94.9","94.8":"95.0","94.9":"95.1","95.0":"95.2","95.1":"95.3","95.2":"95.4","95.3":"95.5","95.4":"95.6","95.5":"95.7","95.6":"95.8","95.7":"95.9","95.8":"96.0","95.9":"96.1","96.0":"96.2","96.1":"96.3","96.2":"96.4","96.3":"96.5","96.4":"96.6","96.5":"96.7","96.6":"96.8","96.7":"96.9","96.8":"97.0","96.9":"97.1","97.0":"97.2","97.1":"97.3","97.2":"97.4","97.3":"97.5","97.4":"97.6","97.5":"97.7","97.6":"97.8","97.7":"97.9","97.8":"98.0","97.9":"98.1","98.0":"98.2","98.1":"98.3","98.2":"98.4","98.3":"98.5","98.4":"98.6","98.5":"98.7","98.6":"98.8","98.7":"98.9","98.8":"99.0","98.9":"99.1","99.1":"99.2","99.2":"99.3","99.3":"99.4","99.4":"99.5","99.5":"99.6","99.6":"99.7","99.7":"99.8","99.8":"99.9","99.9":"100.0","100.0":"100.1","100.1":"100.2","100.2":"100.3","100.3":"100.4","100.4":"100.5","100.5":"100.6","100.6":"100.7","100.7":"100.8","100.8":"100.9","100.9":"101.0","101.0":"101.1","101.1":"101.2","101.2":"101.3","101.3":"101.4","101.4":"101.5","101.5":"101.6","101.6":"101.7","101.7":"101.8","101.8":"101.9"};
     const L2_TO_L3 = {"88.4":"88.1","88.0":"88.2","88.1":"88.3","88.2":"88.4","88.3":"88.5","88.5":"88.6","88.6":"88.7","88.7":"88.8","88.8":"88.9","88.9":"89.0","89.0":"89.1","89.1":"89.2","89.2":"89.3","89.3":"89.4","89.4":"89.5","89.5":"89.6","89.6":"89.7","89.7":"89.8","89.8":"89.9","89.9":"90.0","90.0":"90.1","90.1":"90.2","90.2":"90.3","90.3":"90.4","90.4":"90.5","90.5":"90.6","90.6":"90.7","90.7":"90.8","90.8":"90.9","90.9":"91.0","91.0":"91.1","91.1":"91.2","91.2":"91.3","91.3":"91.4","91.4":"91.5","91.5":"91.6","91.6":"91.7","91.7":"91.8","91.8":"91.9","91.9":"92.0","92.0":"92.1","92.1":"92.2","92.2":"92.3","92.3":"92.4","92.4":"92.5","92.5":"92.6","92.6":"92.7","92.7":"92.8","92.8":"92.9","92.9":"93.0","93.0":"93.1","93.1":"93.2","93.2":"93.3","93.3":"93.4","93.4":"93.5","93.5":"93.6","93.6":"93.7","93.7":"93.8","93.8":"93.9","93.9":"94.0","94.0":"94.1","94.1":"94.2","94.2":"94.3","94.3":"94.4","94.4":"94.5","94.5":"94.6","94.6":"94.7","94.7":"94.8","94.8":"94.9","94.9":"95.0","95.0":"95.1","95.1":"95.2","95.2":"95.3","95.3":"95.4","95.4":"95.5","95.5":"95.6","95.6":"95.7","95.7":"95.8","95.8":"95.9","95.9":"96.0","96.0":"96.1","96.1":"96.2","96.2":"96.3","96.3":"96.4","96.4":"96.5","96.5":"96.6","96.6":"96.7","96.7":"96.8","96.8":"96.9","96.9":"97.0","97.0":"97.1","97.1":"97.2","97.2":"97.3","97.3":"97.4","97.4":"97.5","97.5":"97.6","97.6":"97.7","97.7":"97.8","97.8":"97.9","97.9":"98.0","98.0":"98.1","98.1":"98.2","98.2":"98.3","98.3":"98.4","98.4":"98.5","98.5":"98.6","98.6":"98.7","98.7":"98.8","98.8":"98.9","98.9":"99.0"};
     const L5_TO_L6 = {"89.7":"88.9","88.9":"89.0","89.0":"89.1","89.1":"89.2","89.2":"89.3","89.3":"89.4","89.4":"89.5","89.5":"89.6","89.6":"89.7"};
+    const L9_TO_L10 = {'101.60':99.16,'101.80':99.68,'101.90':93.34,'102.00':93.36,'102.10':99.17};
     const L7_TO_L8 = {'101.1':'101.2','101.5':'101.1','101.2':'101.3','101.3':'101.4','101.4':'101.5'};
     const L6_TO_L7 = {'87.5':'87.6','87.6':'87.8','87.7':'88.1','87.8':'87.7','88.0':'88.2','88.1':'88.3','88.2':'87.5','88.3':'88.0','88.4':'89.7','88.5':'88.8','88.6':'88.9','88.7':'88.4','88.8':'88.6','88.9':'89.9','89.0':'89.2','89.1':'89.6','89.2':'89.5','89.3':'89.8','89.5':'89.0','89.6':'88.5','89.7':'89.3','89.8':'89.1','89.9':'88.7','90.0':'91.4','90.1':'90.2','90.2':'91.7','90.3':'90.1','90.4':'91.5','90.5':'91.6','90.6':'90.7','90.7':'92.0','90.8':'90.5','90.9':'91.8','91.0':'91.2','91.1':'92.4','91.2':'92.8','91.3':'90.4','91.4':'92.2','91.5':'93.1','91.6':'92.7','91.7':'92.1','91.8':'90.0','91.9':'90.8','92.0':'93.3','92.1':'90.3','92.2':'91.0','92.3':'90.9','92.4':'91.9','92.5':'92.9','92.6':'91.1','92.7':'91.3','92.8':'93.0','92.9':'92.3','93.0':'92.5','93.1':'93.2','93.2':'92.6','93.3':'90.6','93.4':'94.8','93.5':'94.9','93.6':'93.9','93.7':'93.5','93.8':'93.6','93.9':'94.1','94.0':'94.2','94.1':'94.6','94.2':'94.5','94.3':'93.7','94.4':'94.3','94.5':'94.4','94.6':'93.8','94.7':'94.0','94.8':'93.4','94.9':'94.7','95.0':'96.2','95.1':'95.9','95.2':'95.7','95.3':'95.2','95.4':'96.1','95.5':'95.3','95.6':'95.4','95.7':'95.6','95.8':'95.5','95.9':'96.0','96.0':'96.3','96.1':'95.8','96.2':'95.0','96.3':'95.1','96.4':'97.1','96.5':'96.4','96.6':'96.7','96.7':'97.3','96.8':'97.0','96.9':'96.5','97.0':'96.8','97.1':'96.6','97.3':'96.9','97.4':'97.8','97.5':'98.1','97.6':'97.4','97.7':'97.6','97.8':'97.5','97.9':'98.0','98.0':'97.7','98.1':'97.9','98.2':'98.4','98.4':'98.6','98.5':'98.7','98.6':'98.8','98.7':'98.5','98.8':'98.9','98.9':'98.2','99.2':'99.5','99.3':'99.4','99.4':'99.6','99.5':'99.2','99.6':'99.3','99.7':'99.8','99.8':'99.7','100.0':'100.1','100.1':'100.0','100.2':'100.3','100.3':'100.2','100.6':'101.0','100.7':'100.9','100.8':'101.1','100.9':'100.8','101.0':'100.6','101.1':'100.7','101.2':'101.5','101.3':'101.4','101.4':'101.8','101.5':'101.3','101.7':'101.2','101.8':'102.0','101.9':'101.7','102.0':'102.1','102.1':'101.9'};
     try {
       const layout = localStorage.getItem('radio_layout') || '1';
-      if (layout === '9') return;
+      if (layout === '10') return;
       const raw = localStorage.getItem('radio_presets');
       let saved = raw ? JSON.parse(raw) : null;
       const move = (map) => {
@@ -1154,8 +1188,14 @@
       if (from < 8) move(L7_TO_L8);
       // Station X shared the 90.1 key with 2RDJ, so it moves by its exact spot.
       if (from < 9 && Array.isArray(saved)) saved = saved.map(f => Math.abs(Number(f) - 90.08) < 0.005 ? 102.0 : f);
+      // Internet only category removed: its stations moved to their own regions.
+      // (A listener's own station there moves in mergeUserStations, presets too.)
+      if (from < 10 && Array.isArray(saved)) saved = saved.map(f => {
+        const k = Number(f).toFixed(2);
+        return L9_TO_L10[k] !== undefined ? L9_TO_L10[k] : f;
+      });
       if (Array.isArray(saved)) localStorage.setItem('radio_presets', JSON.stringify(saved));
-      localStorage.setItem('radio_layout', '9');
+      localStorage.setItem('radio_layout', '10');
     } catch (e) {}
   })();
 
@@ -1171,8 +1211,8 @@
 
   function updatePresetButtons() {
     let saved;
-    try { saved = JSON.parse(localStorage.getItem('radio_presets') || '[100.2, 102.1, 101.5]'); }
-    catch (e) { saved = [100.2, 102.1, 101.5]; }
+    try { saved = JSON.parse(localStorage.getItem('radio_presets') || '[100.2, 99.17, 101.5]'); }
+    catch (e) { saved = [100.2, 99.17, 101.5]; }
     document.querySelectorAll('.preset-btn').forEach((btn, idx) => {
       const freq = saved[idx];
       const station = nearestStation(freq);
@@ -1192,8 +1232,8 @@
       holdTimeout = setTimeout(() => {
         if (tunedStation) {
           let saved;
-          try { saved = JSON.parse(localStorage.getItem('radio_presets') || '[100.2, 102.1, 101.5]'); }
-          catch (e) { saved = [100.2, 102.1, 101.5]; }
+          try { saved = JSON.parse(localStorage.getItem('radio_presets') || '[100.2, 99.17, 101.5]'); }
+          catch (e) { saved = [100.2, 99.17, 101.5]; }
           saved[idx] = tunedStation.freq;
           try { localStorage.setItem('radio_presets', JSON.stringify(saved)); } catch (e) {}
           updatePresetButtons();
@@ -1948,8 +1988,8 @@
   // Band Lock off (only possible with Real frequency only unticked): the
   // window shows the station's category instead of a dial - a short name
   // (TALK, NSW/ACT, UK ...), a caption underneath ("MUSIC & COMMUNITY" for
-  // the states, "MUSIC" for the rest; none for Sport and Talk, whose names
-  // say it), and a row of dots for that category's stations, which can be
+  // the states, "GLOBAL" for Sport and Talk, which have stations from
+  // everywhere, "MUSIC" for the rest), and a row of dots for that category's stations, which can be
   // dragged to tune within it. Overseas talk and sport stations live in the
   // Talk and Sport groups, so the country groups are music.
   // The old app dial (#ruler, 87.50-102.10) is no longer shown.
@@ -1958,14 +1998,13 @@
     'Queensland':'QLD', 'South Australia':'SA', 'Western Australia':'WA',
     'Tasmania':'TAS', 'Northern Territory':'NT', 'Australia (national)':'AUSTRALIA',
     'New Zealand':'NZ', 'Pacific':'PACIFIC', 'Asia':'ASIA',
-    'South Africa':'S. AFRICA', 'UK':'UK', 'France':'FRANCE', 'Germany':'GERMANY',
-    'USA':'USA', 'Internet only':'INTERNET'
+    'Africa':'AFRICA', 'Europe':'EUROPE', 'Americas':'AMERICAS'
   };
   function groupLabel(name){
     const parts = String(name).split(' – ');
-    const plain = parts[0] === 'Sport' || parts[0] === 'Talk';
+    const global = parts[0] === 'Sport' || parts[0] === 'Talk';
     return { name: SHORT_GROUP[parts[0]] || parts[0].toUpperCase(),
-             caption: parts[1] ? parts[1].toUpperCase() : (plain ? '' : 'MUSIC') };
+             caption: parts[1] ? parts[1].toUpperCase() : (global ? 'GLOBAL' : 'MUSIC') };
   }
   // A category's stations, in dial order (the user's own ones included).
   function groupStations(gi){
@@ -2060,8 +2099,8 @@
     });
 
     let savedPresets;
-    try { savedPresets = JSON.parse(localStorage.getItem('radio_presets') || '[100.2, 102.1, 101.5]'); }
-    catch (e) { savedPresets = [100.2, 102.1, 101.5]; }
+    try { savedPresets = JSON.parse(localStorage.getItem('radio_presets') || '[100.2, 99.17, 101.5]'); }
+    catch (e) { savedPresets = [100.2, 99.17, 101.5]; }
     const presetIdx = savedPresets.findIndex(f => Math.abs(f - station.freq) < 0.01);
     const presetBadge = document.getElementById('presetBadge');
     if (presetBadge) {
@@ -3025,7 +3064,7 @@
   } else {
     render(openingFreq, {initial:true});
   }
-  window.__wh = { stations: allStations, STATION_GROUPS, DAB_BLOCKS, LEGACY_KEY_NAMES, userData, twoLists, PHONE_LIST, CAR_LIST, realOnly, getBandLock: () => bandLock, getCurrentFreq: () => currentFreq };
+  window.__wh = { stations: allStations, STATION_GROUPS, DAB_BLOCKS, LEGACY_KEY_NAMES, CONTINENT_CODES, userData, twoLists, PHONE_LIST, CAR_LIST, realOnly, getBandLock: () => bandLock, getCurrentFreq: () => currentFreq };
   // Closing the Edit screen reloads the page; keep Band Lock on across that one reload.
   try {
     if (sessionStorage.getItem('wh_keep_lock') === '1') { sessionStorage.removeItem('wh_keep_lock'); setBandLock(true); }
@@ -3070,7 +3109,7 @@
     } catch (e) {}
   }
   if (!wh) return;
-  const { stations, STATION_GROUPS, DAB_BLOCKS, LEGACY_KEY_NAMES, userData, twoLists, PHONE_LIST, CAR_LIST } = wh;
+  const { stations, STATION_GROUPS, DAB_BLOCKS, LEGACY_KEY_NAMES, CONTINENT_CODES, userData, twoLists, PHONE_LIST, CAR_LIST } = wh;
   const KEY = 'user_stations_v1';
   const native = !!(window.AndroidBridge && window.AndroidBridge.saveUserStations);
   let dirty = false, testing = false, testAudio = null;
@@ -3079,13 +3118,39 @@
   const REGION_FOR_GROUP = {
     'NSW (and ACT) – music & community':'NSW', 'Victoria – music & community':'VIC', 'Queensland – music & community':'QLD', 'South Australia – music & community':'SA',
     'Western Australia – music & community':'WA', 'Tasmania – music & community':'TAS', 'Northern Territory – music & community':'NT',
-    'Australia (national)':'AU', 'New Zealand':'NZ', 'Asia':'SG', 'South Africa':'ZA',
-    'UK':'UK', 'France':'FR', 'Germany':'DE', 'USA':'US'
+    'Australia (national)':'AU', 'New Zealand':'NZ'
   };
-  const REGIONS = [['AU','Australia (national)'],['NSW','NSW'],['ACT','ACT'],['VIC','Victoria'],['QLD','Queensland'],
-    ['SA','South Australia'],['WA','Western Australia'],['TAS','Tasmania'],['NT','Northern Territory'],
-    ['NZ','New Zealand'],['NC','New Caledonia'],['FJ','Fiji'],['SG','Singapore'],['ZA','South Africa'],
-    ['UK','United Kingdom'],['IE','Ireland'],['FR','France'],['DE','Germany'],['US','USA'],['CA','Canada'],['XX','Other']];
+  // Continent categories hold many countries, so the form always asks which
+  // one (defaulting to Other) instead of filling one in silently.
+  // New station's starting country: filled in for Australian and NZ
+  // categories, Other for the continents (so you pick), Australia otherwise.
+  const CONTINENTS = new Set(['Pacific', 'Asia', 'Africa', 'Europe', 'Americas']);
+  function defaultRegionFor(gname){ return REGION_FOR_GROUP[gname] || (CONTINENTS.has(gname) ? 'XX' : 'AU'); }
+  const ASK_COUNTRY = new Set(['Pacific', 'Asia', 'Africa', 'Europe', 'Americas']);
+  // Australia, its states and New Zealand first, then every country A to Z.
+  // Names come from the phone (Intl.DisplayNames); the UK keeps its old code "UK",
+  // and Saudi Arabia is KSA because SA is South Australia.
+  const WORLD_CODES = ('AD AE AF AG AI AL AM AO AR AS AT AW AX AZ BA BB BD BE BF BG BH BI BJ BL BM BN BO BQ BR BS BT BW BY BZ '
+    + 'CA CC CD CF CG CH CI CK CL CM CN CO CR CU CV CW CX CY CZ DE DJ DK DM DO DZ EC EE EG EH ER ES ET FI FJ FK FM FO FR '
+    + 'GA GD GE GF GG GH GI GL GM GN GP GQ GR GT GU GW GY HK HN HR HT HU ID IE IL IM IN IQ IR IS IT JE JM JO JP KE KG KH KI '
+    + 'KM KN KP KR KW KY KZ LA LB LC LI LK LR LS LT LU LV LY MA MC MD ME MF MG MH MK ML MM MN MO MP MQ MR MS MT MU MV MW '
+    + 'MX MY MZ NA NC NE NF NG NI NL NO NP NR NU OM PA PE PF PG PH PK PL PM PN PR PS PT PW PY QA RE RO RS RU RW SA SB SC '
+    + 'SD SE SG SH SI SK SL SM SN SO SR SS ST SV SX SY SZ TC TD TG TH TJ TK TL TM TN TO TR TT TV TW TZ UA UG US UY UZ VA '
+    + 'VC VE VG VI VN VU WF WS XK YE YT ZA ZM ZW GB').split(' ');
+  const CONTINENT_CHOICES = {};
+  Object.keys(CONTINENT_CODES).forEach(k => { CONTINENT_CHOICES[k] = ['XX'].concat(CONTINENT_CODES[k].split(' ')); });
+  const REGIONS = (() => {
+    let names = null;
+    try { names = new Intl.DisplayNames(['en'], { type: 'region' }); } catch (e) {}
+    const world = WORLD_CODES.map(c => {
+      let n = c;
+      try { if (names) n = names.of(c) || c; } catch (e) {}
+      return [c === 'GB' ? 'UK' : c === 'SA' ? 'KSA' : c, n];
+    }).sort((a, b) => a[1].localeCompare(b[1]));
+    return [['AU','Australia (national)'],['NSW','NSW'],['ACT','ACT'],['VIC','Victoria'],['QLD','Queensland'],
+      ['SA','South Australia'],['WA','Western Australia'],['TAS','Tasmania'],['NT','Northern Territory'],
+      ['NZ','New Zealand'],['XX','Other / not shown']].concat(world);
+  })();
   const GROUP_END_LAST = 102.10;
 
   // ---- dial slot ----------------------------------------------------
@@ -3295,9 +3360,9 @@
           <div class="ed-msg" id="edLogoMsg"></div>
         </div>
         <details class="ed-more">
-          <summary>MORE: REGION</summary>
+          <summary>MORE: COUNTRY / STATE</summary>
           <div class="ed-body">
-            <label>REGION<select id="edRegion"></select></label>
+            <label>COUNTRY / STATE<select id="edRegion"></select></label>
             <div hidden><b id="edSlotShow"></b><label><input type="checkbox" id="edManual"></label><label id="edSlotWrap"><input type="number" id="edSlot"></label></div>
           </div>
         </details>
@@ -3389,18 +3454,33 @@
   // asks, but only offers those regions.
   const REGION_CHOICES = { 'NSW (and ACT) – music & community': ['NSW', 'ACT'] };
   function updateRegionVisibility(){
+    updateRegionBox();
+    // Hide the whole "More: country / state" section when there's nothing
+    // to choose (e.g. New Zealand, Australian states fill it in themselves).
+    const more = rSel.closest('details');
+    if (more) more.hidden = rSel.parentElement.hidden;
+  }
+  function updateRegionBox(){
     const gname = STATION_GROUPS[+gSel.value].name;
     const auto = REGION_FOR_GROUP[gname];
-    const choices = REGION_CHOICES[gname];
+    const choices = REGION_CHOICES[gname] || CONTINENT_CHOICES[gname];
     Array.from(rSel.options).forEach(o => { const ok = !choices || choices.includes(o.value); o.hidden = !ok; o.disabled = !ok; });
     if (choices) {
       if (!choices.includes(rSel.value)) rSel.value = choices[0];
       rSel.parentElement.hidden = false;
+      // Continents: open the box so the country isn't missed (Chilli Radio got SG).
+      if (CONTINENTS.has(gname)) { const more = rSel.closest('details'); if (more) more.open = true; }
+      return;
+    }
+    if (ASK_COUNTRY.has(gname)) {
+      rSel.parentElement.hidden = false;
+      // Continents: open the box so the country isn't missed (Chilli Radio got SG).
+      if (CONTINENTS.has(gname)) { const more = rSel.closest('details'); if (more) more.open = true; }
       return;
     }
     rSel.parentElement.hidden = !!auto && (!editing || rSel.value === auto);
   }
-  gSel.addEventListener('change', () => { if (!editing) rSel.value = REGION_FOR_GROUP[STATION_GROUPS[+gSel.value].name] || 'AU'; updateRegionVisibility(); refreshSlot(); });
+  gSel.addEventListener('change', () => { if (!editing) rSel.value = defaultRegionFor(STATION_GROUPS[+gSel.value].name); updateRegionVisibility(); refreshSlot(); });
   ['change', 'input'].forEach(ev => {
     bSel.addEventListener(ev, refreshBand);
     dSel.addEventListener(ev, refreshSlot);
@@ -3411,6 +3491,21 @@
   });
 
   function validUrl(u){ return /^https?:\/\/[^\s]+$/i.test(u); }
+  // A .pls or .m3u link is a small playlist file, not the stream. Swap in the
+  // first stream inside it (read by the app) and show that in the box.
+  function isPlaylistUrl(u){ return /\.(pls|m3u)(?:[?#]|$)/i.test(u); }
+  function resolvePlaylistUrl(url, msgEl){
+    if (!isPlaylistUrl(url) || !native || !window.AndroidBridge.resolvePlaylist) return url;
+    let found = '';
+    try { found = String(window.AndroidBridge.resolvePlaylist(url) || ''); } catch (e) {}
+    if (found && validUrl(found)) {
+      $('edUrl').value = found;
+      setMsg(msgEl, 'That was a playlist link, so the stream inside it is used instead.', 'ok');
+      return found;
+    }
+    setMsg(msgEl, 'That looks like a playlist link, but no stream could be read from it. Check the address.', 'warn');
+    return '';
+  }
 
   // ---- test play ----
   function stopTest(){
@@ -3422,8 +3517,9 @@
   }
   $('edTest').addEventListener('click', () => {
     if (testing) { stopTest(); setMsg($('edTestMsg'), ''); return; }
-    const url = $('edUrl').value.trim();
+    let url = $('edUrl').value.trim();
     if (!validUrl(url)) { setMsg($('edTestMsg'), 'Enter a web address starting with http:// or https://', 'warn'); return; }
+    if (isPlaylistUrl(url)) { setMsg($('edTestMsg'), 'Reading the playlist…'); url = resolvePlaylistUrl(url, $('edTestMsg')); if (!url) return; }
     testing = true;
     $('edTest').innerHTML = '&#9632; STOP TEST';
     setMsg($('edTestMsg'), 'Connecting…');
@@ -3485,11 +3581,13 @@
   }
 
   $('edAdd').addEventListener('click', () => {
-    const msg = $('edMsg'), g = +gSel.value, c = currentCandidate(), url = $('edUrl').value.trim();
+    const msg = $('edMsg'), g = +gSel.value, c = currentCandidate();
+    let url = $('edUrl').value.trim();
     const band = bSel.value;
     if (!c.name) return setMsg(msg, 'Give the station a name.', 'warn');
     if ((band === 'fm' || band === 'am') && !(parseFloat($('edFreq').value) > 0)) return setMsg(msg, 'Enter the station’s ' + (band === 'am' ? 'AM kHz' : 'FM MHz') + ' frequency, or choose Internet.', 'warn');
     if (!validUrl(url)) return setMsg(msg, 'Enter the streaming URL (http:// or https://).', 'warn');
+    if (isPlaylistUrl(url)) { url = resolvePlaylistUrl(url, msg); if (!url) return; }
     let freq;
     if (editing) freq = isBlockStart(editing) ? editing.freq : ($('edManual').checked ? parseFloat($('edSlot').value) : editTargetSlot());
     else if ($('edManual').checked) freq = parseFloat($('edSlot').value); else freq = autoSlot(g, c);
@@ -3636,7 +3734,7 @@
     $('edEditBtns').hidden = true;
     $('edManual').parentElement.hidden = false;
     $('edName').value = ''; $('edUrl').value = ''; $('edFreq').value = '';
-    rSel.value = REGION_FOR_GROUP[STATION_GROUPS[+gSel.value].name] || 'AU'; updateRegionVisibility();
+    rSel.value = defaultRegionFor(STATION_GROUPS[+gSel.value].name); updateRegionVisibility();
     resetLogoUi('');
     refreshBand();
   }

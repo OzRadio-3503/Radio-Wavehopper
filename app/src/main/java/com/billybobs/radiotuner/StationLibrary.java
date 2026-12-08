@@ -334,6 +334,22 @@ public final class StationLibrary {
     /** Layout 7 -> 8: Pop 91.3 moved from Internet only into USA (as 91.3 FM). */
     private static final String LAYOUT7_TO_LAYOUT8 = "101.1=101.2,101.5=101.1,101.2=101.3,101.3=101.4,101.4=101.5";
 
+    /**
+     * Layout 8 -> 9: the Internet only category was removed and its
+     * Australian and NZ stations moved to their own regions (the US ones
+     * kept their spots, now part of Americas).
+     */
+    private static final String LAYOUT8_TO_LAYOUT9 = "101.6=99.16,101.8=99.68,101.9=93.34,102.0=93.36,102.1=99.17";
+
+    /** New frequency for a layout-8 one, or null if that station didn't move. */
+    public static String layout9FreqFor(String layout8Freq) {
+        for (String pair : LAYOUT8_TO_LAYOUT9.split(",")) {
+            int eq = pair.indexOf('=');
+            if (pair.substring(0, eq).equals(layout8Freq)) return pair.substring(eq + 1);
+        }
+        return null;
+    }
+
     /** New frequency for a layout-7 one, or null if that station didn't move. */
     public static String layout8FreqFor(String layout7Freq) {
         for (String pair : LAYOUT7_TO_LAYOUT8.split(",")) {
@@ -363,12 +379,9 @@ public final class StationLibrary {
         {"99.2", "New Zealand"},
         {"99.7", "Pacific"},
         {"99.9", "Asia"},
-        {"100.0", "South Africa"},
-        {"100.2", "UK"},
-        {"100.4", "France"},
-        {"100.5", "Germany"},
-        {"100.6", "USA"},
-        {"101.3", "Internet only"}
+        {"100.0", "Africa"},
+        {"100.2", "Europe"},
+        {"100.6", "Americas"}
     };
 
     /** Index into GROUPS of the group a station (by dial frequency) belongs to. */
@@ -597,6 +610,8 @@ public final class StationLibrary {
         stations.add(new Station(93.1, "2BBB Bellingen", "107.3 FM", "https://23163.live.streamtheworld.com/2BBBAAC.aac"));
         stations.add(new Station(93.2, "2EAR Moruya", "107.5 FM", "https://23193.live.streamtheworld.com/2EARAAC.aac"));
         stations.add(new Station(93.3, "2OCW Orange", "107.5 FM", "https://stream2.cnmns.net/orange1035"));
+        stations.add(new Station(93.34, "Retro Stream (weekends only)", "Internet only", "http://retrostream.duckdns.org:8000/retro_stream_aac"));
+        stations.add(new Station(93.36, "Station X", "Internet only", "https://us01.xrn.com.au/listen/stx/StxSd"));
         // ---- Victoria ----
         stations.add(new Station(93.4, "3MFM", "88.1 FM", "http://listen.southcoastfm.au:881/aac"));
         stations.add(new Station(93.5, "Southern FM", "88.3 FM", "https://stream.swifthosting.com.au/;?type=http&nocache=6846"));
@@ -666,6 +681,8 @@ public final class StationLibrary {
         stations.add(new Station(99.1, "Triple M Classic Rock", "DAB only", "https://sa47.scastream.com.au/live/2classicrock_128.stream/playlist.m3u8"));
         stations.add(new Station(99.12, "Triple J Hottest", "DAB only", "https://mediaserviceslive.akamaized.net/hls/live/2109455/triplejhottest/v0-221.m3u8"));
         stations.add(new Station(99.15, "Yacht Rock", "Internet only", "http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8"));
+        stations.add(new Station(99.16, "Powerzone", "Internet only", "https://listen2.streamaudio.co:8090/stream1.mp3"));
+        stations.add(new Station(99.17, "The Fresh Mix", "Internet only", "https://streaming.starterfm.com/listen/freshmix/mix192"));
         // ---- New Zealand ----
         stations.add(new Station(99.2, "Radio Dunedin", "1305 AM", "https://stream.radioaotearoa.com/hls/RadioDunedin.m3u8"));
         stations.add(new Station(99.3, "Brian FM Oamaru", "88.8 FM", "https://das-edge53-sa48-futuri-dal03.cdnstream.com/7654_128k.aac"));
@@ -674,22 +691,23 @@ public final class StationLibrary {
         stations.add(new Station(99.6, "Channel X Queenstown", "91.2 FM", "https://mediaworks.streamguys1.com/chx_net_icy"));
         stations.add(new Station(99.62, "The Breeze Auckland", "93.4 FM", "https://mediaworks.streamguys1.com/breeze-akl-high_icy"));
         stations.add(new Station(99.65, "The Sound Auckland", "93.8 FM", "https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8"));
+        stations.add(new Station(99.68, "Retro Hit Radio", "Internet only", "https://riphel02.radioca.st/stream"));
         // ---- Pacific ----
         stations.add(new Station(99.7, "NC 1’ere", "89.0 FM", "https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3"));
         stations.add(new Station(99.8, "Gold FM Fiji", "100.2 FM", "https://icecast1.sere.plus/Gold"));
         // ---- Asia ----
         stations.add(new Station(99.9, "Gold FM Singapore", "90.5 FM", "https://28393.live.streamtheworld.com/GOLD905_PREM.aac"));
-        // ---- South Africa ----
+        // ---- Africa ----
         stations.add(new Station(100.0, "Magic 828", "828 AM", "http://cast.fabrik.fm:8106/"));
         stations.add(new Station(100.1, "LM Radio", "87.8 FM", "https://ukwestb.streaming.broadcast.radio/lmradio"));
-        // ---- UK ----
+        // ---- Europe: UK ----
         stations.add(new Station(100.2, "Radio Caroline", "648 AM", "https://stream.radiocaroline.net/rc128/stream.mp3"));
         stations.add(new Station(100.3, "BBC Radio 2", "89.1 FM", "https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/cfs/bbc_radio_two.m3u8"));
-        // ---- France ----
+        // ---- Europe: France ----
         stations.add(new Station(100.4, "FIP Marseille", "90.9 FM", "https://icecast.radiofrance.fr/fip-midfi.mp3"));
-        // ---- Germany ----
+        // ---- Europe: Germany ----
         stations.add(new Station(100.5, "Rock Antenne", "DAB only", "https://mp3channels.webradio.antenne.de/rockantenne"));
-        // ---- USA ----
+        // ---- Americas: USA ----
         stations.add(new Station(100.6, "KBRW", "680 AM", "https://tektite.streamguys1.com:5345/live"));
         stations.add(new Station(100.7, "KOTZ", "720 AM", "https://17643.live.streamtheworld.com/KOTZAM.mp3"));
         stations.add(new Station(100.8, "WION", "1430 AM", "http://das-edge11-live365-dal03.cdnstream.com/a83993"));
@@ -697,16 +715,11 @@ public final class StationLibrary {
         stations.add(new Station(101.0, "WFMU", "91.1 FM", "http://stream0.wfmu.org/freeform-high.aac"));
         stations.add(new Station(101.1, "Pop 91.3", "91.3 FM", "http://streaming.live365.com/a25253"));
         stations.add(new Station(101.2, "WLNG", "92.1 FM", "http://cast6.asurahosting.com/proxy/barkoutl/stream"));
-        // ---- Internet only ----
+        // ---- Americas: internet only ----
         stations.add(new Station(101.3, "Aircheck Radio", "Internet only", "http://sonic.radiostream.ca/8034/stream"));
         stations.add(new Station(101.4, "Alt Boss Gold", "Internet only", "http://ais-sa3.cdnstream1.com/2713_128.mp3"));
         stations.add(new Station(101.5, "Casey Kasem Classic AT40", "Internet only", "https://stream.revma.ihrhls.com/zc6545"));
-        stations.add(new Station(101.6, "Powerzone", "Internet only", "https://listen2.streamaudio.co:8090/stream1.mp3"));
         stations.add(new Station(101.7, "Radio Free Phoenix", "Internet only", "https://s6.reliastream.com/proxy/radiofre?mp=/stream"));
-        stations.add(new Station(101.8, "Retro Hit Radio", "Internet only", "https://riphel02.radioca.st/stream"));
-        stations.add(new Station(101.9, "Retro Stream (weekends only)", "Internet only", "http://retrostream.duckdns.org:8000/retro_stream_aac"));
-        stations.add(new Station(102.0, "Station X", "Internet only", "https://us01.xrn.com.au/listen/stx/StxSd"));
-        stations.add(new Station(102.1, "The Fresh Mix", "Internet only", "https://streaming.starterfm.com/listen/freshmix/mix192"));
         return stations;
     }
 }

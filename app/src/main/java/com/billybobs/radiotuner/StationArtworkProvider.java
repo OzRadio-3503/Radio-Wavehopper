@@ -83,7 +83,7 @@ public class StationArtworkProvider extends ContentProvider {
             0xFFCE93D8,
             0xFF9575CD,
             0xFFBA68C8,
-            0xFFFFE066, // Internet only - yellow
+            0xFFFFE066, // spare (was Internet only - yellow)
     };
 
     /** Set when the provider starts (before any service), for uriFor(). */

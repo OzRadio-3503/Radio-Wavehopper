@@ -37,6 +37,12 @@ public final class UserStations {
         LEGACY_KEY_NAMES.put("90.08", "Station X");
         LEGACY_KEY_NAMES.put("87.50", "talkSPORT");          // moved to 87.52 when SENQ came in
         LEGACY_KEY_NAMES.put("99.10", "Triple J Hottest");   // moved to 99.12 for Triple M Classic Rock
+        // Internet only category removed: these moved to their own regions.
+        LEGACY_KEY_NAMES.put("101.60", "Powerzone");
+        LEGACY_KEY_NAMES.put("101.80", "Retro Hit Radio");
+        LEGACY_KEY_NAMES.put("101.90", "Retro Stream (weekends only)");
+        LEGACY_KEY_NAMES.put("102.00", "Station X");
+        LEGACY_KEY_NAMES.put("102.10", "The Fresh Mix");
     }
 
     /** Categories the listener hid, by name ("France"). */

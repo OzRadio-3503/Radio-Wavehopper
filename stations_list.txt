@@ -1,6 +1,6 @@
 ============================================================
 RADIO WAVEHOPPER - STATION FREQUENCIES LIST
-Dial: 87.50 - 102.10  |  165 stations  |  Updated 26 Nov 2026
+Dial: 87.50 - 102.10  |  165 stations  |  Updated 9 Dec 2026
 Format: dial frequency - station [real frequency · state/country] (stream)
 (Generated from the stations list in app/src/main/assets/index.html - don't edit by hand.)
 ============================================================
@@ -81,6 +81,8 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  93.10 MHz - 2BBB Bellingen [107.3 FM · NSW] (https://23163.live.streamtheworld.com/2BBBAAC.aac)
  93.20 MHz - 2EAR Moruya [107.5 FM · NSW] (https://23193.live.streamtheworld.com/2EARAAC.aac)
  93.30 MHz - 2OCW Orange [107.5 FM · NSW] (https://stream2.cnmns.net/orange1035)
+ 93.34 MHz - Retro Stream (weekends only) [Internet only · NSW] (http://retrostream.duckdns.org:8000/retro_stream_aac)
+ 93.36 MHz - Station X [Internet only · NSW] (https://us01.xrn.com.au/listen/stx/StxSd)
 
 --- VICTORIA ---
  93.40 MHz - 3MFM [88.1 FM · VIC] (http://listen.southcoastfm.au:881/aac)
@@ -157,6 +159,8 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  99.10 MHz - Triple M Classic Rock [DAB only · block 9A · VIC] (https://sa47.scastream.com.au/live/2classicrock_128.stream/playlist.m3u8) [HLS]
  99.12 MHz - Triple J Hottest [DAB only · block 9C · AU] (https://mediaserviceslive.akamaized.net/hls/live/2109455/triplejhottest/v0-221.m3u8) [HLS]
  99.15 MHz - Yacht Rock [Internet only · AU] (http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8) [HLS]
+ 99.16 MHz - Powerzone [Internet only · AU] (https://listen2.streamaudio.co:8090/stream1.mp3)
+ 99.17 MHz - The Fresh Mix [Internet only · AU] (https://streaming.starterfm.com/listen/freshmix/mix192)
 
 --- NEW ZEALAND ---
  99.20 MHz - Radio Dunedin [1305 AM · NZ] (https://stream.radioaotearoa.com/hls/RadioDunedin.m3u8) [HLS]
@@ -166,6 +170,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  99.60 MHz - Channel X Queenstown [91.2 FM · NZ] (https://mediaworks.streamguys1.com/chx_net_icy)
  99.62 MHz - The Breeze Auckland [93.4 FM · NZ] (https://mediaworks.streamguys1.com/breeze-akl-high_icy)
  99.65 MHz - The Sound Auckland [93.8 FM · NZ] (https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8) [HLS]
+ 99.68 MHz - Retro Hit Radio [Internet only · NZ] (https://riphel02.radioca.st/stream)
 
 --- PACIFIC ---
  99.70 MHz - NC 1’ere [89.0 FM · NC] (https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3)
@@ -174,21 +179,17 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 --- ASIA ---
  99.90 MHz - Gold FM Singapore [90.5 FM · SG] (https://28393.live.streamtheworld.com/GOLD905_PREM.aac)
 
---- SOUTH AFRICA ---
+--- AFRICA ---
 100.00 MHz - Magic 828 [828 AM · ZA] (http://cast.fabrik.fm:8106/)
 100.10 MHz - LM Radio [87.8 FM · ZA] (https://ukwestb.streaming.broadcast.radio/lmradio)
 
---- UK ---
+--- EUROPE ---
 100.20 MHz - Radio Caroline [648 AM · UK] (https://stream.radiocaroline.net/rc128/stream.mp3)
 100.30 MHz - BBC Radio 2 [89.1 FM · UK] (https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/cfs/bbc_radio_two.m3u8) [HLS]
-
---- FRANCE ---
 100.40 MHz - FIP Marseille [90.9 FM · FR] (https://icecast.radiofrance.fr/fip-midfi.mp3)
-
---- GERMANY ---
 100.50 MHz - Rock Antenne [DAB only · block 5D · DE] (https://mp3channels.webradio.antenne.de/rockantenne)
 
---- USA ---
+--- AMERICAS ---
 100.60 MHz - KBRW [680 AM · US] (https://tektite.streamguys1.com:5345/live)
 100.70 MHz - KOTZ [720 AM · US] (https://17643.live.streamtheworld.com/KOTZAM.mp3)
 100.80 MHz - WION [1430 AM · US] (http://das-edge11-live365-dal03.cdnstream.com/a83993)
@@ -196,14 +197,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 101.00 MHz - WFMU [91.1 FM · US] (http://stream0.wfmu.org/freeform-high.aac)
 101.10 MHz - Pop 91.3 [91.3 FM · US] (http://streaming.live365.com/a25253)
 101.20 MHz - WLNG [92.1 FM · US] (http://cast6.asurahosting.com/proxy/barkoutl/stream)
-
---- INTERNET ONLY ---
 101.30 MHz - Aircheck Radio [Internet only · US] (http://sonic.radiostream.ca/8034/stream)
 101.40 MHz - Alt Boss Gold [Internet only · US] (http://ais-sa3.cdnstream1.com/2713_128.mp3)
 101.50 MHz - Casey Kasem Classic AT40 [Internet only · US] (https://stream.revma.ihrhls.com/zc6545)
-101.60 MHz - Powerzone [Internet only · AU] (https://listen2.streamaudio.co:8090/stream1.mp3)
 101.70 MHz - Radio Free Phoenix [Internet only · US] (https://s6.reliastream.com/proxy/radiofre?mp=/stream)
-101.80 MHz - Retro Hit Radio [Internet only · NZ] (https://riphel02.radioca.st/stream)
-101.90 MHz - Retro Stream (weekends only) [Internet only · NSW] (http://retrostream.duckdns.org:8000/retro_stream_aac)
-102.00 MHz - Station X [Internet only · NSW] (https://us01.xrn.com.au/listen/stx/StxSd)
-102.10 MHz - The Fresh Mix [Internet only · AU] (https://streaming.starterfm.com/listen/freshmix/mix192)

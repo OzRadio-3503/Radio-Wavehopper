@@ -381,6 +381,16 @@ public class MainActivity extends Activity {
         }
 
         /** Edit screen: try a streaming URL before adding it. Pause with pauseStation(). */
+        /**
+         * The stream inside a .pls/.m3u playlist link, or "" if it isn't one or
+         * nothing was found. Runs on the bridge thread (not the main thread), so
+         * the short download is fine here.
+         */
+        @JavascriptInterface
+        public String resolvePlaylist(String url) {
+            return PlaylistResolver.resolve(url);
+        }
+
         @JavascriptInterface
         public void testStream(String url, String name) {
             runOnUiThread(() -> {
