@@ -255,7 +255,7 @@ public final class StationLibrary {
             BY_NAME.put("Triple M SYD", "NSW");
             BY_NAME.put("Gold 60 and 70s", "SA");
             BY_NAME.put("Coast Auckland", "NZ");
-            BY_NAME.put("Easy Rock Manilla", "PH");
+            BY_NAME.put("Easy Rock Manila", "PH");
             BY_NAME.put("Lite FM Penang", "MY");
             BY_NAME.put("Chilli Radio", "TH");
         }
@@ -714,7 +714,7 @@ public final class StationLibrary {
         stations.add(new Station(99.8, "Gold FM Fiji", "100.2 FM", "https://icecast1.sere.plus/Gold"));
         // ---- Asia ----
         stations.add(new Station(99.9, "Gold FM Singapore", "90.5 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/GOLD905_PREM.aac"));
-        stations.add(new Station(99.92, "Easy Rock Manilla", "96.3 FM", "https://azura.easyrock.com.ph/listen/easy_rock_manila/radio.mp3"));
+        stations.add(new Station(99.92, "Easy Rock Manila", "96.3 FM", "https://azura.easyrock.com.ph/listen/easy_rock_manila/radio.mp3"));
         stations.add(new Station(99.95, "Lite FM Penang", "104.4 FM", "https://stream.rcs.revma.com/bn4ex8sbv4uvv"));
         stations.add(new Station(99.97, "Chilli Radio", "Internet only", "https://stream.chiliradio.app/chiliclassics"));
         // ---- Africa ----

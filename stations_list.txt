@@ -185,7 +185,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 
 --- ASIA ---
  99.90 MHz - Gold FM Singapore [90.5 FM · SG] (https://playerservices.streamtheworld.com/api/livestream-redirect/GOLD905_PREM.aac)
- 99.92 MHz - Easy Rock Manilla [96.3 FM · PH] (https://azura.easyrock.com.ph/listen/easy_rock_manila/radio.mp3)
+ 99.92 MHz - Easy Rock Manila [96.3 FM · PH] (https://azura.easyrock.com.ph/listen/easy_rock_manila/radio.mp3)
  99.95 MHz - Lite FM Penang [104.4 FM · MY] (https://stream.rcs.revma.com/bn4ex8sbv4uvv)
  99.97 MHz - Chilli Radio [Internet only · TH] (https://stream.chiliradio.app/chiliclassics)
 
