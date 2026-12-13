@@ -1,6 +1,6 @@
 ============================================================
 RADIO WAVEHOPPER - STATION FREQUENCIES LIST
-Dial: 87.50 - 102.10  |  165 stations  |  Updated 9 Dec 2026
+Dial: 87.50 - 102.10  |  175 stations  |  Updated 14 Dec 2026
 Format: dial frequency - station [real frequency · state/country] (stream)
 (Generated from the stations list in app/src/main/assets/index.html - don't edit by hand.)
 ============================================================
@@ -12,11 +12,13 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  87.60 MHz - SEN 1170 [1170 AM · NSW] (https://d2kkpj3tysba3i.cloudfront.net/v1/master/fbb316a042e17a2e683126d94749c2d69866fc2c/SEN_Sydney/raw/sen-syd/EncoderUnit_3.m3u8?playerParams.sitepage=https%3A%2F%2Fsen.com.au%2F&playerParams.domain=sen.com.au&playerParams.cb=cachebusterPlaceholder&playerParams.playerId=SEN-Web) [HLS]
  87.70 MHz - Sports Nation WLG NZ [1233 AM · NZ] (https://sen.streamguys1.com/SENZ-AAC/playlist.m3u8) [HLS]
  87.80 MHz - ABC Sports [DAB only · block 9C · AU] (https://mediaserviceslive.akamaized.net/hls/live/2038320/grandstand/master.m3u8) [HLS]
+ 87.85 MHz - ABC Sports DAB [DAB only · block 9C · AU] (https://signal.ozdatahub.com/api/dab/rec/live.mp4?mux=9C&sid=0x3001)
  87.90 MHz - BBC Radio 5 Sports Extra [DAB only · block 12B · UK] (https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/uk/audio_syndication_low_sbr_v1/cfs/bbc_radio_five_live_sports_extra.m3u8) [HLS]
  88.00 MHz - talkSPORT 2 [DAB only · block 11A · UK] (https://talksport.live.stream.broadcasting.news/stream2)
  88.10 MHz - ABC Cricket [Internet only · AU] (https://mediaserviceslive.akamaized.net/hls/live/2118991/sportitinerant/v0-221.m3u8) [HLS]
  88.20 MHz - Guerilla Cricket [Internet only · UK] (https://s3.voscast.com:11173/1)
  88.30 MHz - SEN Fanatic [Internet only · AU] (https://d36bzojkpuw7nh.cloudfront.net/playlist.m3u8) [HLS]
+ 88.35 MHz - Triple M NRL [Internet only · AU] (https://sports.scastream.com.au/2nrlhls_32/playlist.m3u8)
 
 --- TALK ---
  88.40 MHz - ABC News [630 AM · NSW] (https://mediaserviceslive.akamaized.net/hls/live/2038311/newsradio/master.m3u8) [HLS]
@@ -27,8 +29,10 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  88.70 MHz - KHVH 830 AM [830 AM · US] (https://stream.revma.ihrhls.com/zc4748)
  88.80 MHz - 2GB Sydney [873 AM · NSW] (https://playerservices.streamtheworld.com/api/livestream-redirect/2GBAAC.aac)
  88.85 MHz - 4BC [882 AM · QLD] (http://playerservices.streamtheworld.com/api/livestream-redirect/4BC.mp3)
+ 88.86 MHz - 6PR [882 AM · WA] (https://playerservices.streamtheworld.com/api/livestream-redirect/6PR.mp3)
  88.87 MHz - 2CC [1206 AM · ACT] (https://playerservices.streamtheworld.com/api/livestream-redirect/2CCAAC.aac)
  88.90 MHz - 2SM 1269 [1269 AM · NSW] (https://cast4.asurahosting.com/proxy/2sm1269/stream)
+ 88.95 MHz - FIVEAA [1395 AM · SA] (https://playerservices.streamtheworld.com/api/livestream-redirect/FIVEAA_AAC128.aac)
  89.00 MHz - RTE Radio 1 [88.5 FM · IE] (https://playerservices.streamtheworld.com/api/livestream-redirect/RTE_1_INT.mp3)
  89.10 MHz - Money FM Singapore [89.3 FM · SG] (https://playerservices.streamtheworld.com/api/livestream-redirect/MONEY_893AAC.aac)
  89.20 MHz - Newstalk ZB Auckland [89.4 FM · NZ] (https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_01AAC_SC)
@@ -74,6 +78,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  92.40 MHz - 2NUR [103.7 FM · NSW] (https://playerservices.streamtheworld.com/api/livestream-redirect/2NURFM.mp3)
  92.50 MHz - Triple U FM [104.5 FM · NSW] (https://stream1.tripleu.org.au/live)
  92.60 MHz - 2SEA Eden [104.7 FM · NSW] (https://playerservices.streamtheworld.com/api/livestream-redirect/2SEA_EDENAAC.aac)
+ 92.65 MHz - Triple M SYD [104.9 FM · NSW] (https://sa47.scastream.com.au/live/2mmm_128.stream/playlist.m3u8)
  92.70 MHz - 2NVR Nambucca Heads [105.9 FM · NSW] (https://s14.myradiostream.com:19092/stream)
  92.80 MHz - VOX FM [106.9 FM · NSW] (http://s10.myradiostream.com:15272/stream)
  92.90 MHz - 2AAA Wagga [107.1 FM · NSW] (https://stream.tripleafm.com.au//?)
@@ -131,6 +136,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  97.10 MHz - Three D Radio [93.7 FM · SA] (https://sounds.threedradio.com/stream)
  97.20 MHz - Flow FM [99.5 FM · SA] (https://uksoutha.streaming.broadcast.radio/flow-fm)
  97.30 MHz - 5WOW [100.5 FM · SA] (https://stream04.sigile.net/wowfm-64-aac)
+ 97.35 MHz - Gold 60 and 70s [DAB only · block 9B · SA] (https://playerservices.streamtheworld.com/api/livestream-redirect/ADL_GOLDAAC.aac)
 
 --- WESTERN AUSTRALIA ---
  97.40 MHz - VCA FM Ellenbrook [88.5 FM · WA] (https://playerservices.streamtheworld.com/api/livestream-redirect/ELLENBROOK_RADIOAAC.aac)
@@ -170,6 +176,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  99.60 MHz - Channel X Queenstown [91.2 FM · NZ] (https://mediaworks.streamguys1.com/chx_net_icy)
  99.62 MHz - The Breeze Auckland [93.4 FM · NZ] (https://mediaworks.streamguys1.com/breeze-akl-high_icy)
  99.65 MHz - The Sound Auckland [93.8 FM · NZ] (https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8) [HLS]
+ 99.67 MHz - Coast Auckland [98.2 FM · NZ] (https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_07AAC.m3u8)
  99.68 MHz - Retro Hit Radio [Internet only · NZ] (https://riphel02.radioca.st/stream)
 
 --- PACIFIC ---
@@ -178,6 +185,9 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 
 --- ASIA ---
  99.90 MHz - Gold FM Singapore [90.5 FM · SG] (https://playerservices.streamtheworld.com/api/livestream-redirect/GOLD905_PREM.aac)
+ 99.92 MHz - Easy Rock Manilla [96.3 FM · PH] (https://azura.easyrock.com.ph/listen/easy_rock_manila/radio.mp3)
+ 99.95 MHz - Lite FM Penang [104.4 FM · MY] (https://stream.rcs.revma.com/bn4ex8sbv4uvv)
+ 99.97 MHz - Chilli Radio [Internet only · TH] (https://stream.chiliradio.app/chiliclassics)
 
 --- AFRICA ---
 100.00 MHz - Magic 828 [828 AM · ZA] (http://cast.fabrik.fm:8106/)

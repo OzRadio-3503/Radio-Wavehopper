@@ -248,6 +248,16 @@ public final class StationLibrary {
             BY_NAME.put("Vintage FM Camden", "NSW");
             BY_NAME.put("Forever Classic 70s", "NSW");
             BY_NAME.put("The Fresh Mix", "AU");
+            BY_NAME.put("ABC Sports DAB", "AU");
+            BY_NAME.put("Triple M NRL", "AU");
+            BY_NAME.put("6PR", "WA");
+            BY_NAME.put("FIVEAA", "SA");
+            BY_NAME.put("Triple M SYD", "NSW");
+            BY_NAME.put("Gold 60 and 70s", "SA");
+            BY_NAME.put("Coast Auckland", "NZ");
+            BY_NAME.put("Easy Rock Manilla", "PH");
+            BY_NAME.put("Lite FM Penang", "MY");
+            BY_NAME.put("Chilli Radio", "TH");
         }
         static String forName(String name) {
             String r = BY_NAME.get(name);
@@ -543,11 +553,13 @@ public final class StationLibrary {
         stations.add(new Station(87.6, "SEN 1170", "1170 AM", "https://d2kkpj3tysba3i.cloudfront.net/v1/master/fbb316a042e17a2e683126d94749c2d69866fc2c/SEN_Sydney/raw/sen-syd/EncoderUnit_3.m3u8?playerParams.sitepage=https%3A%2F%2Fsen.com.au%2F&playerParams.domain=sen.com.au&playerParams.cb=cachebusterPlaceholder&playerParams.playerId=SEN-Web", "application/x-mpegURL"));
         stations.add(new Station(87.7, "Sports Nation WLG NZ", "1233 AM", "https://sen.streamguys1.com/SENZ-AAC/playlist.m3u8"));
         stations.add(new Station(87.8, "ABC Sports", "DAB only", "https://mediaserviceslive.akamaized.net/hls/live/2038320/grandstand/master.m3u8"));
+        stations.add(new Station(87.85, "ABC Sports DAB", "DAB only", "https://signal.ozdatahub.com/api/dab/rec/live.mp4?mux=9C&sid=0x3001"));
         stations.add(new Station(87.9, "BBC Radio 5 Sports Extra", "DAB only", "https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/uk/audio_syndication_low_sbr_v1/cfs/bbc_radio_five_live_sports_extra.m3u8"));
         stations.add(new Station(88.0, "talkSPORT 2", "DAB only", "https://talksport.live.stream.broadcasting.news/stream2"));
         stations.add(new Station(88.1, "ABC Cricket", "Internet only", "https://mediaserviceslive.akamaized.net/hls/live/2118991/sportitinerant/v0-221.m3u8"));
         stations.add(new Station(88.2, "Guerilla Cricket", "Internet only", "https://s3.voscast.com:11173/1"));
         stations.add(new Station(88.3, "SEN Fanatic", "Internet only", "https://d36bzojkpuw7nh.cloudfront.net/playlist.m3u8"));
+        stations.add(new Station(88.35, "Triple M NRL", "Internet only", "https://sports.scastream.com.au/2nrlhls_32/playlist.m3u8"));
         // ---- Talk ----
         stations.add(new Station(88.4, "ABC News", "630 AM", "https://mediaserviceslive.akamaized.net/hls/live/2038311/newsradio/master.m3u8"));
         stations.add(new Station(88.5, "CBC Radio One Vancouver", "690 AM", "https://cbcradiolive.akamaized.net/hls/live/2041050/ES_R1PVC/master.m3u8"));
@@ -557,8 +569,10 @@ public final class StationLibrary {
         stations.add(new Station(88.7, "KHVH 830 AM", "830 AM", "https://stream.revma.ihrhls.com/zc4748"));
         stations.add(new Station(88.8, "2GB Sydney", "873 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/2GBAAC.aac"));
         stations.add(new Station(88.85, "4BC", "882 AM", "http://playerservices.streamtheworld.com/api/livestream-redirect/4BC.mp3"));
+        stations.add(new Station(88.86, "6PR", "882 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/6PR.mp3"));
         stations.add(new Station(88.87, "2CC", "1206 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/2CCAAC.aac"));
         stations.add(new Station(88.9, "2SM 1269", "1269 AM", "https://cast4.asurahosting.com/proxy/2sm1269/stream"));
+        stations.add(new Station(88.95, "FIVEAA", "1395 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/FIVEAA_AAC128.aac"));
         stations.add(new Station(89.0, "RTE Radio 1", "88.5 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/RTE_1_INT.mp3"));
         stations.add(new Station(89.1, "Money FM Singapore", "89.3 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/MONEY_893AAC.aac"));
         stations.add(new Station(89.2, "Newstalk ZB Auckland", "89.4 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_01AAC_SC"));
@@ -603,6 +617,7 @@ public final class StationLibrary {
         stations.add(new Station(92.4, "2NUR", "103.7 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/2NURFM.mp3"));
         stations.add(new Station(92.5, "Triple U FM", "104.5 FM", "https://stream1.tripleu.org.au/live"));
         stations.add(new Station(92.6, "2SEA Eden", "104.7 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/2SEA_EDENAAC.aac"));
+        stations.add(new Station(92.65, "Triple M SYD", "104.9 FM", "https://sa47.scastream.com.au/live/2mmm_128.stream/playlist.m3u8"));
         stations.add(new Station(92.7, "2NVR Nambucca Heads", "105.9 FM", "https://s14.myradiostream.com:19092/stream"));
         stations.add(new Station(92.8, "VOX FM", "106.9 FM", "http://s10.myradiostream.com:15272/stream"));
         stations.add(new Station(92.9, "2AAA Wagga", "107.1 FM", "https://stream.tripleafm.com.au//?"));
@@ -657,6 +672,7 @@ public final class StationLibrary {
         stations.add(new Station(97.1, "Three D Radio", "93.7 FM", "https://sounds.threedradio.com/stream"));
         stations.add(new Station(97.2, "Flow FM", "99.5 FM", "https://uksoutha.streaming.broadcast.radio/flow-fm"));
         stations.add(new Station(97.3, "5WOW", "100.5 FM", "https://stream04.sigile.net/wowfm-64-aac"));
+        stations.add(new Station(97.35, "Gold 60 and 70s", "DAB only", "https://playerservices.streamtheworld.com/api/livestream-redirect/ADL_GOLDAAC.aac"));
         // ---- Western Australia ----
         stations.add(new Station(97.4, "VCA FM Ellenbrook", "88.5 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/ELLENBROOK_RADIOAAC.aac"));
         stations.add(new Station(97.5, "Radio Kalamunda", "88.9 FM", "https://radio12.shoutcast.net.au:2020/stream/kalamunda"));
@@ -691,12 +707,16 @@ public final class StationLibrary {
         stations.add(new Station(99.6, "Channel X Queenstown", "91.2 FM", "https://mediaworks.streamguys1.com/chx_net_icy"));
         stations.add(new Station(99.62, "The Breeze Auckland", "93.4 FM", "https://mediaworks.streamguys1.com/breeze-akl-high_icy"));
         stations.add(new Station(99.65, "The Sound Auckland", "93.8 FM", "https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8"));
+        stations.add(new Station(99.67, "Coast Auckland", "98.2 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_07AAC.m3u8"));
         stations.add(new Station(99.68, "Retro Hit Radio", "Internet only", "https://riphel02.radioca.st/stream"));
         // ---- Pacific ----
         stations.add(new Station(99.7, "NC 1’ere", "89.0 FM", "https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3"));
         stations.add(new Station(99.8, "Gold FM Fiji", "100.2 FM", "https://icecast1.sere.plus/Gold"));
         // ---- Asia ----
         stations.add(new Station(99.9, "Gold FM Singapore", "90.5 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/GOLD905_PREM.aac"));
+        stations.add(new Station(99.92, "Easy Rock Manilla", "96.3 FM", "https://azura.easyrock.com.ph/listen/easy_rock_manila/radio.mp3"));
+        stations.add(new Station(99.95, "Lite FM Penang", "104.4 FM", "https://stream.rcs.revma.com/bn4ex8sbv4uvv"));
+        stations.add(new Station(99.97, "Chilli Radio", "Internet only", "https://stream.chiliradio.app/chiliclassics"));
         // ---- Africa ----
         stations.add(new Station(100.0, "Magic 828", "828 AM", "http://cast.fabrik.fm:8106/"));
         stations.add(new Station(100.1, "LM Radio", "87.8 FM", "https://ukwestb.streaming.broadcast.radio/lmradio"));
