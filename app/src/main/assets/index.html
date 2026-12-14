@@ -1352,7 +1352,8 @@
   let artSeq = 0;
   const artDiag = msg => { try { window.AndroidBridge && window.AndroidBridge.diag && window.AndroidBridge.diag('art: ' + msg); } catch (e) {} };
   const artNorm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
-    .replace(/[‘’`]/g, "'").replace(/&/g, ' and ').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+    // Apostrophes dropped: "Sniff N the Tears" = "Sniff 'n' the Tears", "Guns N Roses" = "Guns N' Roses".
+    .replace(/['\u2018\u2019`]/g, '').replace(/&/g, ' and ').replace(/[^a-z0-9 ]+/g, ' ').replace(/\s+/g, ' ').trim();
   // "(Live) (1972)", "[Remastered 2011]", "feat. X", " from 1973" and the like confuse the search.
   const artClean = s => String(s || '')
     .replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ' ')
