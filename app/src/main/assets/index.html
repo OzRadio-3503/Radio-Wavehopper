@@ -1412,6 +1412,9 @@
     if (!albumArtImg) return;
     const seq = ++artSeq;
     if (!artist && !title) { showArt(DEFAULT_ART); return; }
+    // Community-radio style '"Song" by Artist' or '"Song" by Artist on Show on WFMU': split it.
+    const qb = /^["\u201c](.+?)["\u201d]\s+by\s+(.+?)(?:\s+on\s+.+)?$/i.exec(String(artist ? artist + ' - ' + title : title).trim());
+    if (qb) { artist = qb[2]; title = qb[1]; }
     const a = artClean(artist), t = artClean(title) || String(title || '').trim();
     const label = (artist ? artist + ' - ' : '') + (title || '');
     try {
