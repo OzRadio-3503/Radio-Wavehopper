@@ -126,7 +126,7 @@ final class ArtLookup {
         String label = a + " - " + t;
         String url = null;
         try {
-            url = deezerCover(a, t);
+            url = deezerCover(a, t, title.trim());
             if (url != null) { DiagLog.log("art backup: Deezer found " + label); return url; }
         } catch (Exception e) {
             DiagLog.log("art backup: Deezer failed (" + e.getClass().getSimpleName() + ")");
@@ -142,10 +142,12 @@ final class ArtLookup {
 
     private static String q(String s) { return s.replace("\"", " ").trim(); }
 
-    private static String deezerCover(String a, String t) throws Exception {
-        String[] queries = { "artist:\"" + q(a) + "\" track:\"" + q(t) + "\"", q(a) + " " + q(t) };
+    private static String deezerCover(String a, String t, String fullTitle) throws Exception {
+        // Last: the full song title alone, brackets and all, since some stations spell
+        // the artist differently ("1996 Manchester United FC FA Cup Squad").
+        String[] queries = { "artist:\"" + q(a) + "\" track:\"" + q(t) + "\"", q(a) + " " + q(t), q(fullTitle) };
         for (String query : queries) {
-            String body = get("https://api.deezer.com/search?limit=10&q=" + URLEncoder.encode(query, "UTF-8"));
+            String body = get("https://api.deezer.com/search?limit=25&q=" + URLEncoder.encode(query, "UTF-8"));
             org.json.JSONArray data = new org.json.JSONObject(body).optJSONArray("data");
             for (int i = 0; data != null && i < data.length(); i++) {
                 org.json.JSONObject d = data.optJSONObject(i);
@@ -257,7 +259,7 @@ final class ArtLookup {
                 if (url == null && !a.isEmpty() && !t.isEmpty()) url = search(t, a);   // "Song - Artist"
                 // A common-word artist ("Double") can fill the results with other songs: search the song alone.
                 if (url == null && !a.isEmpty() && !t.isEmpty()) url = search(a, t, t);
-                if (url == null) url = backupCover(a, t);   // Deezer, then MusicBrainz
+                if (url == null) url = backupCover(a0, t0);   // Deezer, then MusicBrainz
                 if (url != null) cover = download(url);
                 DiagLog.log("carUI art: " + (cover != null ? "found" : "none") + " for " + label);
             } catch (Exception e) {
@@ -375,7 +377,14 @@ final class ArtLookup {
 
     private static java.util.List<String> words(String s) {
         java.util.List<String> out = new java.util.ArrayList<>();
-        for (String w : s.split(" ")) if (!w.isEmpty() && !w.equals("and") && !w.equals("the")) out.add(w);
+        // Initials run together: "f a" (from "F.A.") = "fa", "r e m" = "rem".
+        StringBuilder letters = new StringBuilder();
+        for (String w : s.split(" ")) {
+            if (w.length() == 1 && Character.isLetter(w.charAt(0))) { letters.append(w); continue; }
+            if (letters.length() > 0) { out.add(letters.toString()); letters.setLength(0); }
+            if (!w.isEmpty() && !w.equals("and") && !w.equals("the")) out.add(w);
+        }
+        if (letters.length() > 0) out.add(letters.toString());
         return out;
     }
 

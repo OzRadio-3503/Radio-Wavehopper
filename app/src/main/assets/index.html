@@ -1392,7 +1392,8 @@
     // "Hoodoogurus" = "Hoodoo Gurus": the same once spaces are ignored.
     if (a1.replace(/ /g, '') === b1.replace(/ /g, '')) return true;
     // "Hall & Oates" = "Daryl Hall & John Oates": every word of one is in the other.
-    const words = x => x.split(' ').filter(w => w && w !== 'and' && w !== 'the');
+    // Initials run together: "f a" (from "F.A.") = "fa", "r e m" = "rem".
+    const words = x => x.replace(/\b([a-z]) (?=[a-z]\b)/g, '$1').split(' ').filter(w => w && w !== 'and' && w !== 'the');
     const wa = words(a1), wb = words(b1);
     const [short, long] = wa.length <= wb.length ? [wa, wb] : [wb, wa];
     return short.length > 0 && short.every(w => long.includes(w));
@@ -1477,7 +1478,7 @@
       if (!url && a && t) url = await artSearch(a, t, t);
       if (seq !== artSeq) return;   // a newer song has started its own lookup
       if (url) { artDiag('found for ' + label); showArt(url); return; }
-      url = await backupArtUrl(a, t);
+      url = await backupArtUrl(artist, title);   // as sent: the backup tidies it itself
       if (seq !== artSeq) return;
       if (url) { artDiag('backup cover for ' + label); showArt(url); return; }
       artDiag('none for ' + label);
