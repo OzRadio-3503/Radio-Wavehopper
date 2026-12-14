@@ -142,6 +142,8 @@ public final class UserStations {
             // update has put a different station on that key, leave the new one alone.
             String expected = names.get(k);
             if (expected == null) expected = LEGACY_KEY_NAMES.get(k);
+            // Built-ins renamed in an update (the phone page updates the saved names too).
+            if ("Chilli Radio".equals(expected) || "Chili Radio".equals(expected)) expected = "Chili Classics";
             if (expected != null && !expected.equals(st.name)) continue;
             if (h.contains(k)) { list.remove(i); continue; }
             JSONObject o = e.get(k);

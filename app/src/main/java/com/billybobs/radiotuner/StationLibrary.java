@@ -257,7 +257,7 @@ public final class StationLibrary {
             BY_NAME.put("Coast Auckland", "NZ");
             BY_NAME.put("Easy Rock Manila", "PH");
             BY_NAME.put("Lite FM Penang", "MY");
-            BY_NAME.put("Chilli Radio", "TH");
+            BY_NAME.put("Chili Classics", "TH");
         }
         static String forName(String name) {
             String r = BY_NAME.get(name);
@@ -716,7 +716,7 @@ public final class StationLibrary {
         stations.add(new Station(99.9, "Gold FM Singapore", "90.5 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/GOLD905_PREM.aac"));
         stations.add(new Station(99.92, "Easy Rock Manila", "96.3 FM", "https://azura.easyrock.com.ph/listen/easy_rock_manila/radio.mp3"));
         stations.add(new Station(99.95, "Lite FM Penang", "104.4 FM", "https://stream.rcs.revma.com/bn4ex8sbv4uvv"));
-        stations.add(new Station(99.97, "Chilli Radio", "Internet only", "https://stream.chiliradio.app/chiliclassics"));
+        stations.add(new Station(99.97, "Chili Classics", "Internet only", "https://stream.chiliradio.app/chiliclassics"));
         // ---- Africa ----
         stations.add(new Station(100.0, "Magic 828", "828 AM", "http://cast.fabrik.fm:8106/"));
         stations.add(new Station(100.1, "LM Radio", "87.8 FM", "https://ukwestb.streaming.broadcast.radio/lmradio"));

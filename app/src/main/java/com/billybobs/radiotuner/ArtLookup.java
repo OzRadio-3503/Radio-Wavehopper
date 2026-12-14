@@ -59,6 +59,8 @@ final class ArtLookup {
                 if (t.isEmpty()) t = title.trim();
                 String url = search(a, t);
                 if (url == null && !a.isEmpty() && !t.isEmpty()) url = search(t, a);   // "Song - Artist"
+                // A common-word artist ("Double") can fill the results with other songs: search the song alone.
+                if (url == null && !a.isEmpty() && !t.isEmpty()) url = search(a, t, t);
                 if (url != null) cover = download(url);
                 DiagLog.log("carUI art: " + (cover != null ? "found" : "none") + " for " + label);
             } catch (Exception e) {
@@ -111,10 +113,13 @@ final class ArtLookup {
         }
     }
 
-    /** The cover URL of the first of up to 5 iTunes results whose artist (or, with no artist, song) matches. */
     private static String search(String artist, String title) throws Exception {
-        String term = (artist.isEmpty() ? "" : artist + " ") + title;
-        String body = get("https://itunes.apple.com/search?term=" + URLEncoder.encode(term, "UTF-8") + "&entity=song&limit=5");
+        return search(artist, title, (artist.isEmpty() ? "" : artist + " ") + title);
+    }
+
+    /** The cover URL of the first of up to 25 iTunes results for term whose artist (or, with no artist, song) matches. */
+    private static String search(String artist, String title, String term) throws Exception {
+        String body = get("https://itunes.apple.com/search?term=" + URLEncoder.encode(term, "UTF-8") + "&entity=song&limit=25");
         org.json.JSONArray results = new org.json.JSONObject(body).optJSONArray("results");
         if (results == null) return null;
         String want = norm(title);
@@ -182,7 +187,7 @@ final class ArtLookup {
             try {
                 String q = URLEncoder.encode(term == null ? "" : term, "UTF-8");
                 c = (HttpURLConnection) new URL(
-                        "https://itunes.apple.com/search?term=" + q + "&entity=song&limit=5").openConnection();
+                        "https://itunes.apple.com/search?term=" + q + "&entity=song&limit=25").openConnection();
                 c.setConnectTimeout(TIMEOUT_MS);
                 c.setReadTimeout(TIMEOUT_MS);
                 c.setRequestProperty("User-Agent", "RadioWavehopper");
