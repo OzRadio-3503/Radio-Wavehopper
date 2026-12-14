@@ -1176,10 +1176,27 @@ public class RadioLibraryService extends MediaLibraryService {
         return builder.build();
     }
 
+    /** Song titles for stations whose stream has none (BBC, status pages) - see BroadcasterNowPlaying. */
+    private BroadcasterNowPlaying broadcasterNowPlaying;
+
     @Override
     public void onCreate() {
         super.onCreate();
         DiagLog.init(this); // in case the car binds here before PlaybackService has started
+        broadcasterNowPlaying = new BroadcasterNowPlaying("carUI",
+                new BroadcasterNowPlaying.Source() {
+                    @Override public String url() {
+                        StationLibrary.Station s = currentStationAnywhere();
+                        return s == null ? null : s.url;
+                    }
+                    @Override public String name() {
+                        StationLibrary.Station s = currentStationAnywhere();
+                        return s == null ? "" : s.name;
+                    }
+                    @Override public boolean playing() { return player != null && player.isPlaying(); }
+                },
+                (artist, title) -> onStreamSong(artist, title));
+        broadcasterNowPlaying.start();
         instance = this;
         UserStations.ensure(this);
         initializeStations();
@@ -1331,6 +1348,7 @@ public class RadioLibraryService extends MediaLibraryService {
                 }
                 liveResume.reset();
                 clearCarSong();
+                if (broadcasterNowPlaying != null) broadcasterNowPlaying.kick();
                 lastStationIndex = player.getCurrentMediaItemIndex();
                 // New station: the watchdog starts fresh and gives it time to
                 // tune in before treating buffering as a stall.
@@ -1404,7 +1422,10 @@ public class RadioLibraryService extends MediaLibraryService {
                     }
                 }
                 if (song == null && tagTitle != null) song = SongText.fromTags(tagArtist, tagTitle, name);
-                if (song != null) onStreamSong(song[0], song[1]);
+                if (song != null) {
+                    if (broadcasterNowPlaying != null) broadcasterNowPlaying.noteStreamTitle();
+                    onStreamSong(song[0], song[1]);
+                }
             }
 
             @Override
@@ -1955,6 +1976,7 @@ public class RadioLibraryService extends MediaLibraryService {
     @Override
     public void onDestroy() {
         if (instance == this) instance = null;
+        if (broadcasterNowPlaying != null) broadcasterNowPlaying.stop();
         lastCarConnected = false;
         stallWatchdogHandler.removeCallbacks(stallWatchdogTick);
         songHandler.removeCallbacksAndMessages(null);

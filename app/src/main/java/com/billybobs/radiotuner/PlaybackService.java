@@ -244,11 +244,22 @@ public class PlaybackService extends Service {
         }
     };
 
+    /** Song titles for stations whose stream has none (BBC, status pages) - see BroadcasterNowPlaying. */
+    private BroadcasterNowPlaying broadcasterNowPlaying;
+
     @Override
     public void onCreate() {
         super.onCreate();
         UserStations.ensure(this);
         running = true;
+        broadcasterNowPlaying = new BroadcasterNowPlaying("phone",
+                new BroadcasterNowPlaying.Source() {
+                    @Override public String url() { return currentStationUrl; }
+                    @Override public String name() { return currentStationName; }
+                    @Override public boolean playing() { return isReallyPlaying(); }
+                },
+                (artist, title) -> streamTitleChanged(artist, title));
+        broadcasterNowPlaying.start();
         DiagLog.init(this);
         DiagLog.log("=== service created ===");
         registerDiagReceivers();
@@ -351,7 +362,10 @@ public class PlaybackService extends Service {
                     }
                 }
                 if (song == null && tagTitle != null) song = SongText.fromTags(tagArtist, tagTitle, name);
-                if (song != null) streamTitleChanged(song[0], song[1]);
+                if (song != null) {
+                    if (broadcasterNowPlaying != null) broadcasterNowPlaying.noteStreamTitle();
+                    streamTitleChanged(song[0], song[1]);
+                }
             }
 
             // Back to live after a pause - see LiveResume.
@@ -1024,6 +1038,7 @@ public class PlaybackService extends Service {
                     widgetSong = "";   // a new station: no old song on the widget
                     currentStationUrl = station.url;
                     currentStationMimeType = station.mimeType;
+                    if (broadcasterNowPlaying != null) broadcasterNowPlaying.kick();
                     loadControl.bigCushion = wantsBigCushion(station.name);
                     endedReconnectCount = 0;
                     endedReconnectWindowStartMs = android.os.SystemClock.elapsedRealtime();
@@ -1488,6 +1503,7 @@ public class PlaybackService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        if (broadcasterNowPlaying != null) broadcasterNowPlaying.stop();
         DiagLog.log("=== service destroyed ===");
         dropoutHandler.removeCallbacksAndMessages(null);
         unregisterDiagReceivers();
