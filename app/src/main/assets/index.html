@@ -1389,6 +1389,8 @@
     if (!a || !b) return false;
     const a1 = a.replace(/^the /, ''), b1 = b.replace(/^the /, '');
     if (a1 === b1 || b1.includes(a1) || a1.includes(b1)) return true;
+    // "Hoodoogurus" = "Hoodoo Gurus": the same once spaces are ignored.
+    if (a1.replace(/ /g, '') === b1.replace(/ /g, '')) return true;
     // "Hall & Oates" = "Daryl Hall & John Oates": every word of one is in the other.
     const words = x => x.split(' ').filter(w => w && w !== 'and' && w !== 'the');
     const wa = words(a1), wb = words(b1);

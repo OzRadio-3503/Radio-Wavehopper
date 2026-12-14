@@ -365,6 +365,8 @@ final class ArtLookup {
         if (a.isEmpty() || b.isEmpty()) return false;
         String a1 = a.replaceFirst("^the ", ""), b1 = b.replaceFirst("^the ", "");
         if (a1.equals(b1) || b1.contains(a1) || a1.contains(b1)) return true;
+        // "Hoodoogurus" = "Hoodoo Gurus": the same once spaces are ignored.
+        if (a1.replace(" ", "").equals(b1.replace(" ", ""))) return true;
         // "Hall & Oates" = "Daryl Hall & John Oates": every word of one is in the other.
         java.util.List<String> wa = words(a1), wb = words(b1);
         java.util.List<String> shortL = wa.size() <= wb.size() ? wa : wb, longL = shortL == wa ? wb : wa;

@@ -438,4 +438,5 @@ Google Play requires new apps and updates to target API 36 (since 31 Aug 2026). 
   - Deezer: `api.deezer.com/search` with `artist:"A" track:"T"`, then plain `A T`; `album.cover_big`. No key. Has Double - The Captain of Her Heart; lacks Windjammer.
   - MusicBrainz: `musicbrainz.org/ws/2/recording` (UA `RadioWavehopper/1.3 ( github url )`, at most one request a second via `musicBrainzTurn`), then Cover Art Archive `release-group/<id>/front-500`, HEAD-checked, up to 6 release groups. Found Windjammer - Tossing and Turning (2nd group had a cover).
   - Phone: `AndroidBridge.backupArt` → `__artResult`, log `art: backup cover for ...`; native log `art backup: Deezer/MusicBrainz found/none/failed`. Car: `findCover` calls it after iTunes.
+- **Artist names run together (14 Dec 2026).** The Fresh Mix sends "Hoodoogurus" for Hoodoo Gurus, so no cover matched. `artistOk` (page and ArtLookup) now also treats two names as the same when they're equal with spaces removed.
 
