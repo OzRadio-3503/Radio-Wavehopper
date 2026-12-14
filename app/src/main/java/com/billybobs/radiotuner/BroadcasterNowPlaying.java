@@ -1,0 +1,294 @@
+package com.billybobs.radiotuner;
+
+import android.os.Handler;
+import android.os.Looper;
+
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.net.HttpURLConnection;
+import java.net.URL;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * Song titles for stations whose stream carries none, read from somewhere
+ * else instead, and handed to the same place stream titles go (so the screen,
+ * notification, Android Auto and album-art lookup all work as usual):
+ *  - the BBC's own now-playing service (Radio 2: its HLS streams are audio only;
+ *    only music is passed on, speech is skipped);
+ *  - the station server's status page: AzuraCast's now-playing API, Icecast's
+ *    status-json.xsl, Shoutcast v2's stats or old Shoutcast's 7.html. The page used to do this on its own,
+ *    so Android Auto never got those titles; now both players do it here.
+ * Polls every 30 s while the station plays, and stops for a station as soon
+ * as its stream sends titles itself (noteStreamTitle). A server with no status
+ * page is left alone for 10 minutes. One per service (phone, car).
+ */
+final class BroadcasterNowPlaying {
+    interface Source { String url(); String name(); boolean playing(); }
+    interface Sink { void song(String artist, String title); }
+
+    private static final long POLL_MS = 30_000L;
+    private static final int TIMEOUT_MS = 8000;
+    /** BBC service ID inside the stream address, e.g. ".../bbc_radio_two.m3u8". */
+    private static final Pattern BBC = Pattern.compile("/(bbc_[a-z0-9_]+?)(?:\\.m3u8|-audio|\\.isml)");
+
+    private final Handler handler = new Handler(Looper.getMainLooper());
+    private final Source source;
+    private final Sink sink;
+    private final String who;
+    private String loggedFailureFor = "";
+    private final Runnable tick = this::tick;
+    private static final long NO_STATUS_RETRY_MS = 10 * 60_000L;
+    /** Stations (by stream address) whose stream sends its own titles: nothing to poll. */
+    private final java.util.Set<String> inFlight = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    private final java.util.Set<String> streamHasTitles = java.util.Collections.synchronizedSet(new java.util.HashSet<>());
+    /** Stream address -> how its titles were found ("azura", "icecast", "shoutcast"), or "none@<time>". */
+    private final java.util.Map<String, String> method = java.util.Collections.synchronizedMap(new java.util.HashMap<>());
+
+    BroadcasterNowPlaying(String who, Source source, Sink sink) {
+        this.who = who;
+        this.source = source;
+        this.sink = sink;
+    }
+
+    void start() { handler.removeCallbacks(tick); handler.postDelayed(tick, 3000); }
+    void stop() { handler.removeCallbacks(tick); }
+    /** A new station: look now instead of waiting for the next poll. */
+    void kick() { handler.removeCallbacks(tick); handler.postDelayed(tick, 2000); }
+
+    /** The stream sent a title itself: no need to poll anything for this station. */
+    void noteStreamTitle() {
+        String url = source.url();
+        if (url != null && bbcServiceFor(url) == null) streamHasTitles.add(url);
+    }
+
+    static String bbcServiceFor(String url) {
+        if (url == null) return null;
+        Matcher m = BBC.matcher(url);
+        return m.find() ? m.group(1) : null;
+    }
+
+    private void tick() {
+        handler.removeCallbacks(tick);
+        handler.postDelayed(tick, POLL_MS);
+        final String url = source.url();
+        if (url == null) return;
+        if (!source.playing()) {
+            // Still tuning in (or paused): look again shortly rather than in 30 s,
+            // so a new station's first title doesn't wait a whole poll.
+            handler.removeCallbacks(tick);
+            handler.postDelayed(tick, 3000);
+            return;
+        }
+        final String service = bbcServiceFor(url);
+        if (service == null) {
+            // HLS and StreamTheWorld/Triton servers have no status page to read.
+            String low = url.toLowerCase(java.util.Locale.ROOT);
+            if (low.contains(".m3u8") || low.contains("streamtheworld.com")) return;
+            if (streamHasTitles.contains(url)) return;
+            String m = method.get(url);
+            if (m != null && m.startsWith("none@")
+                    && System.currentTimeMillis() - Long.parseLong(m.substring(5)) < NO_STATUS_RETRY_MS) return;
+        }
+        final String name = source.name();
+        // One look at a time per station: a slow server (three 8 s timeouts)
+        // mustn't have the next poll start a second look alongside it.
+        if (!inFlight.add(url)) return;
+        new Thread(() -> {
+          try {
+            String[] song = null;
+            String what = service != null ? service : hostOf(url);
+            try {
+                song = service != null ? bbcNow(service) : statusPageNow(url, name);
+            } catch (Exception e) {
+                if (!what.equals(loggedFailureFor)) {   // log once per station, not every 30 s
+                    loggedFailureFor = what;
+                    DiagLog.log(who + " now playing (" + what + ") failed: " + e.getClass().getSimpleName()
+                            + (e.getMessage() == null ? "" : " " + e.getMessage()));
+                }
+            }
+            if (song == null) return;
+            final String[] s = song;
+            handler.post(() -> {
+                String now = source.url();
+                if (now != null && now.equals(url) && source.playing()) sink.song(s[0], s[1]);
+            });
+          } finally {
+            inFlight.remove(url);
+          }
+        }, "now-playing").start();
+    }
+
+    private static String hostOf(String url) {
+        try { return new URL(url).getHost(); } catch (Exception e) { return "?"; }
+    }
+
+    /** AzuraCast stream address: https://host/listen/<station>/<file>. */
+    private static final Pattern AZURA = Pattern.compile("^(https?://[^/]+)/listen/([^/?#]+)/");
+
+    /**
+     * The song on the station server's status page, trying (once per station,
+     * then remembering which works) AzuraCast, Icecast, then Shoutcast v2.
+     */
+    private String[] statusPageNow(String url, String stationName) throws Exception {
+        String known = method.get(url);
+        URL u = new URL(url);
+        String base = u.getProtocol() + "://" + u.getHost() + (u.getPort() > 0 ? ":" + u.getPort() : "");
+        // The mount as the server writes it in listenurl: "/radio 2rdj", not "/radio%202rdj".
+        String mount = java.net.URLDecoder.decode(u.getPath(), "UTF-8").toLowerCase(java.util.Locale.ROOT);
+        Matcher az = AZURA.matcher(url);
+        String[] order = known != null && !known.startsWith("none@") ? new String[]{known}
+                : new String[]{"azura", "icecast", "shoutcast", "shoutcast1"};
+        StringBuilder why = new StringBuilder();
+        for (String m : order) {
+            String text = null;
+            try {
+                if (m.equals("azura")) {
+                    if (!az.find()) continue;
+                    // The live API, or the static copy AzuraCast also writes (often allowed when the API isn't).
+                    String body;
+                    try {
+                        body = get(az.group(1) + "/api/nowplaying/" + az.group(2));
+                    } catch (Exception apiFailed) {
+                        body = get(az.group(1) + "/api/nowplaying_static/" + az.group(2) + ".json");
+                    }
+                    org.json.JSONObject j = new org.json.JSONObject(body);
+                    // AzuraCast says "Station Offline" when its own broadcast isn't the one
+                    // on air (e.g. the stream is relayed from elsewhere): no song to show.
+                    if (!j.optBoolean("is_online", true)) {
+                        text = "";
+                        if (!m.equals(known)) { method.put(url, m); DiagLog.log(who + " now playing: azura status says offline for " + stationName); }
+                        return null;
+                    }
+                    org.json.JSONObject now = j.optJSONObject("now_playing");
+                    org.json.JSONObject songJ = now == null ? null : now.optJSONObject("song");
+                    if (songJ == null) throw new java.io.IOException("no song");
+                    String a = songJ.optString("artist", "").trim(), t = songJ.optString("title", "").trim();
+                    text = !a.isEmpty() && !t.isEmpty() ? a + " - " + t : songJ.optString("text", "").trim();
+                } else if (m.equals("icecast")) {
+                    org.json.JSONObject ice = new org.json.JSONObject(get(base + "/status-json.xsl")).optJSONObject("icestats");
+                    if (ice == null) throw new java.io.IOException("no icestats");
+                    org.json.JSONArray arr = ice.optJSONArray("source");
+                    org.json.JSONObject pick = null;
+                    if (arr != null) {
+                        for (int i = 0; i < arr.length(); i++) {
+                            org.json.JSONObject src = arr.optJSONObject(i);
+                            if (src == null) continue;
+                            String lu = src.optString("listenurl", "");
+                            try { lu = java.net.URLDecoder.decode(lu, "UTF-8"); } catch (Exception ignored) {}
+                            if (!mount.isEmpty() && !mount.equals("/") && lu.toLowerCase(java.util.Locale.ROOT).endsWith(mount)) { pick = src; break; }
+                        }
+                        if (pick == null && arr.length() == 1) pick = arr.optJSONObject(0);
+                    } else {
+                        pick = ice.optJSONObject("source");
+                    }
+                    if (pick == null) throw new java.io.IOException("no matching source");
+                    String a = pick.optString("artist", "").trim(), t = pick.optString("title", "").trim();
+                    text = !a.isEmpty() && !t.isEmpty() && !t.contains(" - ") ? a + " - " + t : t;
+                } else if (m.equals("shoutcast1")) {
+                    // Old Shoutcast (v1): /7.html is "listeners,status,peak,max,unique,bitrate,song".
+                    String page = getText(base + "/7.html");
+                    String body = page.replaceAll("(?is)<[^>]*>", "").trim();
+                    String[] f = body.split(",", 7);
+                    if (f.length < 7 || !f[0].trim().matches("\\d+")) throw new java.io.IOException("not a Shoutcast v1 page");
+                    text = f[6].trim();
+                } else if (m.equals("shoutcast")) {
+                    org.json.JSONObject sc = new org.json.JSONObject(get(base + "/stats?json=1"));
+                    if (!sc.has("songtitle")) throw new java.io.IOException("no songtitle");
+                    text = sc.optString("songtitle", "").trim();
+                }
+            } catch (Exception e) {
+                if (known != null && known.equals(m)) throw e;   // what used to work failed: report it
+                why.append(why.length() == 0 ? "" : ", ").append(m).append(": ")
+                        .append(e.getMessage() != null ? e.getMessage() : e.getClass().getSimpleName());
+                continue;                                       // just probing: try the next kind
+            }
+            if (!m.equals(known)) {
+                method.put(url, m);
+                DiagLog.log(who + " now playing: using " + m + " status for " + stationName);
+            }
+            if (text != null && text.trim().equalsIgnoreCase("Station Offline")) text = "";
+            String[] song = text == null || text.isEmpty() ? null : SongText.fromIcy(text, stationName);
+            if (song == null && !m.equals(known)) {
+                DiagLog.log(who + " now playing: " + m + " status has no song for " + stationName
+                        + (text == null || text.isEmpty() ? "" : " (\"" + (text.length() > 60 ? text.substring(0, 60) : text) + "\")"));
+            }
+            return song;
+        }
+        // Logged on the first look and on each 10-minute retry, so every check shows why.
+        DiagLog.log(who + " now playing: no status page for " + stationName + " (" + (why.length() > 160 ? why.substring(0, 160) : why) + ")");
+        method.put(url, "none@" + System.currentTimeMillis());
+        return null;
+    }
+
+    /** The music playing now on a BBC network: {artist, title}, or null (speech, or nothing marked as now). */
+    private static String[] bbcNow(String service) throws Exception {
+        String body = get("https://rms.api.bbc.co.uk/v2/services/" + service + "/segments/latest?experience=domestic&offset=0&limit=4");
+        org.json.JSONArray data = new org.json.JSONObject(body).optJSONArray("data");
+        if (data == null) return null;
+        for (int i = 0; i < data.length(); i++) {
+            org.json.JSONObject seg = data.optJSONObject(i);
+            if (seg == null) continue;
+            org.json.JSONObject offset = seg.optJSONObject("offset");
+            if (offset == null || !offset.optBoolean("now_playing", false)) continue;
+            if (!"music".equals(seg.optString("segment_type", "music"))) return null;
+            org.json.JSONObject titles = seg.optJSONObject("titles");
+            if (titles == null) return null;
+            String artist = titles.optString("primary", "").trim();
+            String title = titles.optString("secondary", "").trim();
+            if (title.isEmpty()) return null;
+            return new String[]{artist, title};
+        }
+        return null;
+    }
+
+    /**
+     * A small text page (old Shoutcast's /7.html). Those servers send the audio
+     * stream to anything that isn't a web browser, so ask as a browser, and
+     * refuse anything that isn't text.
+     */
+    private static String getText(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            c.setConnectTimeout(TIMEOUT_MS);
+            c.setReadTimeout(TIMEOUT_MS);
+            c.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) RadioWavehopper");
+            int code = c.getResponseCode();
+            if (code != 200) throw new java.io.IOException("HTTP " + code);
+            String type = c.getContentType();
+            if (type == null || !type.toLowerCase(java.util.Locale.ROOT).startsWith("text/")) {
+                throw new java.io.IOException("not text (" + type + ")");
+            }
+            try (InputStream in = c.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                while ((n = in.read(buf)) > 0 && out.size() < 16 * 1024) out.write(buf, 0, n);
+                return out.toString("UTF-8");
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+
+    private static String get(String url) throws Exception {
+        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
+        try {
+            c.setConnectTimeout(TIMEOUT_MS);
+            c.setReadTimeout(TIMEOUT_MS);
+            c.setRequestProperty("User-Agent", "RadioWavehopper");
+            c.setRequestProperty("Accept", "application/json");
+            int code = c.getResponseCode();
+            if (code != 200) throw new java.io.IOException("HTTP " + code);
+            try (InputStream in = c.getInputStream()) {
+                ByteArrayOutputStream out = new ByteArrayOutputStream();
+                byte[] buf = new byte[8192];
+                int n;
+                while ((n = in.read(buf)) > 0 && out.size() < 512 * 1024) out.write(buf, 0, n);
+                return out.toString("UTF-8");
+            }
+        } finally {
+            c.disconnect();
+        }
+    }
+}
