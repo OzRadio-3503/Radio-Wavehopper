@@ -3,7 +3,10 @@ package com.billybobs.radiotuner;
 import android.Manifest;
 import android.annotation.SuppressLint;
 import android.app.Activity;
+import android.content.BroadcastReceiver;
+import android.content.Context;
 import android.content.Intent;
+import android.content.IntentFilter;
 import android.content.pm.PackageManager;
 import android.database.ContentObserver;
 import android.media.AudioManager;
@@ -15,6 +18,7 @@ import android.os.Looper;
 import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.ViewGroup;
+import android.view.WindowManager;
 import android.view.WindowInsets;
 import android.widget.FrameLayout;
 import android.util.Log;
@@ -156,9 +160,50 @@ public class MainActivity extends Activity {
                 + "window.NativeControls.onVolumeChanged(" + mediaVolume() + ");");
     }
 
+    // Big now-playing view: keep the screen on while it's open, the radio is
+    // playing and the phone is charging - never with Android Auto connected.
+    private boolean bigViewOpen = false;
+    private boolean audioPlaying = false;
+    private boolean powerWatching = false;
+    private final BroadcastReceiver powerReceiver = new BroadcastReceiver() {
+        @Override
+        public void onReceive(Context context, Intent intent) {
+            updateKeepScreenOn();
+        }
+    };
+
+    private boolean isCharging() {
+        Intent b = registerReceiver(null, new IntentFilter(Intent.ACTION_BATTERY_CHANGED));
+        return b != null && b.getIntExtra(android.os.BatteryManager.EXTRA_PLUGGED, 0) != 0;
+    }
+
+    /** From PlaybackService when the radio starts, pauses or stops with an error. */
+    void setAudioPlaying(boolean playing) {
+        runOnUiThread(() -> {
+            audioPlaying = playing;
+            updateKeepScreenOn();
+        });
+    }
+
+    private void updateKeepScreenOn() {
+        boolean on = bigViewOpen && audioPlaying && !RadioLibraryService.carConnected() && isCharging();
+        if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+        else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+    }
+
     @Override
     protected void onResume() {
         super.onResume();
+        try {
+            IntentFilter pf = new IntentFilter(Intent.ACTION_POWER_CONNECTED);
+            pf.addAction(Intent.ACTION_POWER_DISCONNECTED);
+            registerReceiver(powerReceiver, pf);
+            powerWatching = true;
+        } catch (Exception e) {
+            Log.w("MainActivity", "Can't watch charging", e);
+        }
+        audioPlaying = getSharedPreferences("RadioPrefs", MODE_PRIVATE).getBoolean("is_playing", false);
+        updateKeepScreenOn();
         // The player sends "playing", song titles etc. to MainActivity.instance.
         // Make sure that's the screen actually showing, or the page is left
         // saying "Connecting…" while the radio plays.
@@ -182,6 +227,10 @@ public class MainActivity extends Activity {
     @Override
     protected void onPause() {
         getContentResolver().unregisterContentObserver(volumeObserver);
+        if (powerWatching) {
+            try { unregisterReceiver(powerReceiver); } catch (Exception ignored) {}
+            powerWatching = false;
+        }
         super.onPause();
     }
 
@@ -200,6 +249,15 @@ public class MainActivity extends Activity {
 
     /** Called from the page's own JS to actually drive playback natively. */
     private class PlaybackBridge {
+        /** The big now-playing view opened or closed (keeps the screen on while charging). */
+        @JavascriptInterface
+        public void setBigView(boolean open) {
+            runOnUiThread(() -> {
+                bigViewOpen = open;
+                updateKeepScreenOn();
+            });
+        }
+
         /** A line from the page for the diagnostic log (album-art lookups), kept short. */
         @JavascriptInterface
         public void diag(String msg) {

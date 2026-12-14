@@ -3268,8 +3268,10 @@
       el('npBigPlayIcon').innerHTML = playIcon.innerHTML;
     }
     let tick = null;
-    function open(){ big.classList.add('open'); sync(); if (!tick) tick = setInterval(sync, 1000); }
-    function close(){ big.classList.remove('open'); if (tick) { clearInterval(tick); tick = null; } }
+    // The phone keeps the screen on while this view is open and the phone is charging.
+    function keepOn(on){ try { if (window.AndroidBridge && AndroidBridge.setBigView) AndroidBridge.setBigView(on); } catch (e) {} }
+    function open(){ big.classList.add('open'); sync(); if (!tick) tick = setInterval(sync, 1000); keepOn(true); }
+    function close(){ big.classList.remove('open'); if (tick) { clearInterval(tick); tick = null; } keepOn(false); }
     window.__whBigOpen = () => big.classList.contains('open');
     window.__whBigClose = close;
     albumArtImg.addEventListener('click', open);

@@ -1166,6 +1166,8 @@ public class PlaybackService extends Service {
     /** Forwards a no-argument command to the page's window.NativeControls bridge. */
     private void sendJs(String command) {
         if (MainActivity.instance != null) {
+            if ("onNativePlaying".equals(command)) MainActivity.instance.setAudioPlaying(true);
+            else if ("onNativePaused".equals(command)) MainActivity.instance.setAudioPlaying(false);
             MainActivity.instance.runJs(
                     "window.NativeControls && window.NativeControls." + command + "();");
         } else if ("next".equals(command) || "prev".equals(command)) {
@@ -1181,6 +1183,7 @@ public class PlaybackService extends Service {
     /** Forwards a single string-argument command, safely JSON-quoted. */
     private void sendJsWithArg(String command, String arg) {
         if (MainActivity.instance != null) {
+            if ("onNativeError".equals(command)) MainActivity.instance.setAudioPlaying(false);
             String jsonArg = org.json.JSONObject.quote(arg != null ? arg : "");
             MainActivity.instance.runJs(
                     "window.NativeControls && window.NativeControls." + command + "(" + jsonArg + ");");
