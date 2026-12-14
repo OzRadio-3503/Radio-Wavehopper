@@ -45,8 +45,193 @@ final class ArtLookup {
 
     static boolean isMiss(byte[] b) { return b == MISS; }
 
+    // ---- Stations with their own cover feed (AzuraCast "now playing") ----
+    // Their covers come first (they have sleeves iTunes doesn't); iTunes is the fallback.
+    private static final String[][] FEEDS = {
+            // Chili Classics: Chili Radio's own web player reads this feed.
+            {"stream.chiliradio.app/chiliclassics", "https://dj.chiliradio.app/api/nowplaying/chili_radio_x"},
+    };
+
+    private static String feedFor(String streamUrl) {
+        if (streamUrl == null) return null;
+        String u = streamUrl.toLowerCase(java.util.Locale.ROOT);
+        for (String[] f : FEEDS) if (u.contains(f[0])) return f[1];
+        return null;
+    }
+
+    private static boolean sameSong(String want, String got) {
+        String a = norm(clean(want)), b = norm(clean(got));
+        return !a.isEmpty() && !b.isEmpty() && (a.equals(b) || a.startsWith(b) || b.startsWith(a));
+    }
+
+    /**
+     * The station's own cover for this song, or null (no feed for this
+     * station, song not found, or no picture). Looks at the song playing now,
+     * the last few (the stream runs a little behind the feed) and the next one.
+     */
+    static String stationCover(String streamUrl, String artist, String title) {
+        String api = feedFor(streamUrl);
+        if (api == null || title == null || title.isEmpty()) return null;
+        try {
+            org.json.JSONObject o = new org.json.JSONObject(get(api));
+            java.util.List<org.json.JSONObject> songs = new java.util.ArrayList<>();
+            org.json.JSONObject np = o.optJSONObject("now_playing");
+            if (np != null && np.optJSONObject("song") != null) songs.add(np.optJSONObject("song"));
+            org.json.JSONArray hist = o.optJSONArray("song_history");
+            for (int i = 0; hist != null && i < hist.length() && i < 5; i++) {
+                org.json.JSONObject h = hist.optJSONObject(i);
+                if (h != null && h.optJSONObject("song") != null) songs.add(h.optJSONObject("song"));
+            }
+            org.json.JSONObject nx = o.optJSONObject("playing_next");
+            if (nx != null && nx.optJSONObject("song") != null) songs.add(nx.optJSONObject("song"));
+            for (org.json.JSONObject s : songs) {
+                if (!sameSong(title, s.optString("title", ""))) continue;
+                if (!artist.isEmpty() && !artistOk(clean(artist), s.optString("artist", ""))) continue;
+                String art = s.optString("art", "");
+                if (art.isEmpty() || art.contains("generic_song")) return null;   // no picture of its own
+                return art;
+            }
+        } catch (Exception e) {
+            DiagLog.log("station cover feed failed (" + e.getClass().getSimpleName() + ")");
+        }
+        return null;
+    }
+
+    /** For the page: the station's own cover URL, or "" - answers via window.__artResult. */
+    static void stationCover(MainActivity activity, int id, String streamUrl, String artist, String title) {
+        new Thread(() -> answer(activity, id,
+                stationCover(streamUrl, artist == null ? "" : artist, title == null ? "" : title)), "station-art").start();
+    }
+
+    /** For the page: a backup cover URL (Deezer, then MusicBrainz), or "" - answers via window.__artResult. */
+    static void backupCover(MainActivity activity, int id, String artist, String title) {
+        new Thread(() -> answer(activity, id,
+                backupCover(artist == null ? "" : artist, title == null ? "" : title)), "backup-art").start();
+    }
+
+    private static void answer(MainActivity activity, int id, String url) {
+        activity.runJs("window.__artResult && window.__artResult(" + id + ","
+                + org.json.JSONObject.quote(url == null ? "" : url) + ",\"\");");
+    }
+
+    // ---- Backup cover sources, used only when iTunes has no match ----
+
+    /**
+     * Deezer, then MusicBrainz + Cover Art Archive. Needs the artist: the
+     * result's artist and song must both match. null if neither has it.
+     */
+    static String backupCover(String artist, String title) {
+        String a = clean(artist), t = clean(title);
+        if (a.isEmpty() || t.isEmpty()) return null;
+        String label = a + " - " + t;
+        String url = null;
+        try {
+            url = deezerCover(a, t);
+            if (url != null) { DiagLog.log("art backup: Deezer found " + label); return url; }
+        } catch (Exception e) {
+            DiagLog.log("art backup: Deezer failed (" + e.getClass().getSimpleName() + ")");
+        }
+        try {
+            url = musicBrainzCover(a, t);
+            DiagLog.log("art backup: MusicBrainz " + (url != null ? "found " : "none for ") + label);
+        } catch (Exception e) {
+            DiagLog.log("art backup: MusicBrainz failed (" + e.getClass().getSimpleName() + ")");
+        }
+        return url;
+    }
+
+    private static String q(String s) { return s.replace("\"", " ").trim(); }
+
+    private static String deezerCover(String a, String t) throws Exception {
+        String[] queries = { "artist:\"" + q(a) + "\" track:\"" + q(t) + "\"", q(a) + " " + q(t) };
+        for (String query : queries) {
+            String body = get("https://api.deezer.com/search?limit=10&q=" + URLEncoder.encode(query, "UTF-8"));
+            org.json.JSONArray data = new org.json.JSONObject(body).optJSONArray("data");
+            for (int i = 0; data != null && i < data.length(); i++) {
+                org.json.JSONObject d = data.optJSONObject(i);
+                if (d == null) continue;
+                org.json.JSONObject ar = d.optJSONObject("artist"), al = d.optJSONObject("album");
+                if (ar == null || al == null) continue;
+                if (!artistOk(a, ar.optString("name", "")) || !sameSong(t, d.optString("title", ""))) continue;
+                String cover = al.optString("cover_big", "");
+                if (cover.isEmpty()) cover = al.optString("cover_medium", "");
+                if (!cover.isEmpty()) return cover;
+            }
+        }
+        return null;
+    }
+
+    private static final String MB_AGENT = "RadioWavehopper/1.3 ( https://github.com/OzRadio-3503/Radio-Wavehopper )";
+    private static long lastMusicBrainz = 0;
+
+    /** MusicBrainz asks apps for no more than one request a second. */
+    private static synchronized void musicBrainzTurn() throws InterruptedException {
+        long wait = lastMusicBrainz + 1100 - android.os.SystemClock.elapsedRealtime();
+        if (wait > 0) Thread.sleep(wait);
+        lastMusicBrainz = android.os.SystemClock.elapsedRealtime();
+    }
+
+    private static String musicBrainzCover(String a, String t) throws Exception {
+        musicBrainzTurn();
+        String query = "recording:\"" + q(t) + "\" AND artist:\"" + q(a) + "\"";
+        HttpURLConnection c = (HttpURLConnection) new URL("https://musicbrainz.org/ws/2/recording/?fmt=json&limit=10&query="
+                + URLEncoder.encode(query, "UTF-8")).openConnection();
+        String body;
+        try {
+            c.setConnectTimeout(TIMEOUT_MS);
+            c.setReadTimeout(TIMEOUT_MS);
+            c.setRequestProperty("User-Agent", MB_AGENT);
+            c.setRequestProperty("Accept", "application/json");
+            if (c.getResponseCode() != 200) throw new java.io.IOException("HTTP " + c.getResponseCode());
+            body = new String(readAll(c.getInputStream()), "UTF-8");
+        } finally {
+            c.disconnect();
+        }
+        org.json.JSONArray recs = new org.json.JSONObject(body).optJSONArray("recordings");
+        java.util.LinkedHashSet<String> groups = new java.util.LinkedHashSet<>();
+        for (int i = 0; recs != null && i < recs.length(); i++) {
+            org.json.JSONObject r = recs.optJSONObject(i);
+            if (r == null || !sameSong(t, r.optString("title", ""))) continue;
+            StringBuilder who = new StringBuilder();
+            org.json.JSONArray credit = r.optJSONArray("artist-credit");
+            for (int k = 0; credit != null && k < credit.length(); k++) {
+                org.json.JSONObject cr = credit.optJSONObject(k);
+                if (cr != null) who.append(cr.optString("name", "")).append(' ');
+            }
+            if (!artistOk(a, who.toString())) continue;
+            org.json.JSONArray rels = r.optJSONArray("releases");
+            for (int k = 0; rels != null && k < rels.length(); k++) {
+                org.json.JSONObject rg = rels.optJSONObject(k) == null ? null : rels.optJSONObject(k).optJSONObject("release-group");
+                if (rg != null && !rg.optString("id", "").isEmpty()) groups.add(rg.optString("id"));
+            }
+        }
+        // Cover Art Archive: first release that has a front cover (at most 6 checks).
+        int checked = 0;
+        for (String id : groups) {
+            if (checked++ >= 6) break;
+            String url = "https://coverartarchive.org/release-group/" + id + "/front-500";
+            HttpURLConnection h = (HttpURLConnection) new URL(url).openConnection();
+            try {
+                h.setRequestMethod("HEAD");
+                h.setConnectTimeout(TIMEOUT_MS);
+                h.setReadTimeout(TIMEOUT_MS);
+                h.setRequestProperty("User-Agent", MB_AGENT);
+                if (h.getResponseCode() == 200) return url;
+            } catch (Exception ignored) {
+                // try the next one
+            } finally {
+                h.disconnect();
+            }
+        }
+        return null;
+    }
+
     /** Finds and downloads the cover (300x300 JPEG) off the main thread; answers on the main thread. */
     static void findCover(String artist, String title, CoverCallback cb) {
+        findCover(null, artist, title, cb);
+    }
+
+    static void findCover(String streamUrl, String artist, String title, CoverCallback cb) {
         new Thread(() -> {
             byte[] cover = null;
             String label = (artist.isEmpty() ? "" : artist + " - ") + title;
@@ -57,10 +242,22 @@ final class ArtLookup {
                 if (qb.matches()) { a0 = qb.group(2); t0 = qb.group(1); }
                 String a = clean(a0), t = clean(t0);
                 if (t.isEmpty()) t = title.trim();
-                String url = search(a, t);
+                String url = stationCover(streamUrl, a, t);
+                if (url != null) {
+                    cover = download(url);
+                    if (cover != null) {
+                        DiagLog.log("carUI art: station cover for " + label);
+                        remember(artist, title, cover);
+                        final byte[] result = cover;
+                        MAIN.post(() -> cb.onCover(result));
+                        return;
+                    }
+                }
+                url = search(a, t);
                 if (url == null && !a.isEmpty() && !t.isEmpty()) url = search(t, a);   // "Song - Artist"
                 // A common-word artist ("Double") can fill the results with other songs: search the song alone.
                 if (url == null && !a.isEmpty() && !t.isEmpty()) url = search(a, t, t);
+                if (url == null) url = backupCover(a, t);   // Deezer, then MusicBrainz
                 if (url != null) cover = download(url);
                 DiagLog.log("carUI art: " + (cover != null ? "found" : "none") + " for " + label);
             } catch (Exception e) {

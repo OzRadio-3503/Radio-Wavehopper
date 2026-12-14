@@ -1419,6 +1419,27 @@
       .then(resp => { if (!resp.ok) throw new Error('HTTP ' + resp.status); return resp.json(); });
   }
   // term: what to search for (default artist + song); results must still match the artist.
+  // Ask the Android side for a cover URL ('' if none). call(id) starts the request.
+  function nativeArtUrl(call, waitMs){
+    return new Promise(resolve => {
+      const id = ++artReqId;
+      artWaiting.set(id, { resolve, reject: () => resolve('') });
+      setTimeout(() => { if (artWaiting.delete(id)) resolve(''); }, waitMs);
+      try { call(id); } catch (e) { artWaiting.delete(id); resolve(''); }
+    });
+  }
+  // The station's own cover (stations with a cover feed, e.g. Chili Classics); '' if none.
+  function stationArtUrl(artist, title){
+    const bridge = window.AndroidBridge, st = currentPlayingStation;
+    if (!bridge || !bridge.stationArt || !st || !st.url) return Promise.resolve('');
+    return nativeArtUrl(id => bridge.stationArt(id, st.url, artist || '', title || ''), 10000);
+  }
+  // Backup covers when iTunes has none: Deezer, then MusicBrainz (Android side).
+  function backupArtUrl(artist, title){
+    const bridge = window.AndroidBridge;
+    if (!bridge || !bridge.backupArt || !artist || !title) return Promise.resolve('');
+    return nativeArtUrl(id => bridge.backupArt(id, artist, title), 25000);
+  }
   async function artSearch(artist, title, term){
     const data = await itunesJson(term || ((artist ? artist + ' ' : '') + title));
     const results = (data && data.results) || [];
@@ -1443,13 +1464,20 @@
     const a = artClean(artist), t = artClean(title) || String(title || '').trim();
     const label = (artist ? artist + ' - ' : '') + (title || '');
     try {
-      // As sent, then the other way round (some stations send "Song - Artist").
+      // The station's own cover first, then iTunes: as sent, then the other
+      // way round (some stations send "Song - Artist").
+      const own = await stationArtUrl(a, t);
+      if (seq !== artSeq) return;
+      if (own) { artDiag('station cover for ' + label); showArt(own); return; }
       let url = await artSearch(a, t);
       if (!url && a && t) url = await artSearch(t, a);
       // A common-word artist ("Double") can fill the results with other songs: search the song alone.
       if (!url && a && t) url = await artSearch(a, t, t);
       if (seq !== artSeq) return;   // a newer song has started its own lookup
       if (url) { artDiag('found for ' + label); showArt(url); return; }
+      url = await backupArtUrl(a, t);
+      if (seq !== artSeq) return;
+      if (url) { artDiag('backup cover for ' + label); showArt(url); return; }
       artDiag('none for ' + label);
     } catch (e) {
       if (seq !== artSeq) return;

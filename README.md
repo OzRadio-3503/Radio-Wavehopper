@@ -15,7 +15,7 @@ streams: commercial, community, sport, talk, music, and more.
   in Settings.
 - **Android Auto** support, with station logos, song titles and its own
   station list if you want one.
-- **Now Playing:** live song titles and album covers where a station sends them. Tap the small cover for a big now-playing screen (cover or station logo, song, play and station arrows); tap the picture or press Back to return. While the radio is playing and the phone is charging, the screen stays on in that view (not with Android Auto connected).
+- **Now Playing:** live song titles and album covers where a station sends them (covers from the station's own feed where it has one, such as Chili Classics, otherwise from iTunes, with Deezer and MusicBrainz as backups). Tap the small cover for a big now-playing screen (cover or station logo, song, play and station arrows); tap the picture or press Back to return. While the radio is playing and the phone is charging, the screen stays on in that view (not with Android Auto connected).
 - **Home screen widgets** in three sizes. The large one shows the song title
   while it plays, scrolling if it's long.
 - **Sleep timer**, including an optional default timer that starts whenever

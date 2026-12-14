@@ -164,10 +164,15 @@ public class MainActivity extends Activity {
     // playing and the phone is charging - never with Android Auto connected.
     private boolean bigViewOpen = false;
     private boolean audioPlaying = false;
+    private boolean charging = false;
+    private Boolean screenKeptOn = null;
     private boolean powerWatching = false;
     private final BroadcastReceiver powerReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
+            // Go by the broadcast itself: the battery status Android keeps can
+            // still say "plugged in" for a moment after the cable comes out.
+            charging = Intent.ACTION_POWER_CONNECTED.equals(intent.getAction());
             updateKeepScreenOn();
         }
     };
@@ -186,7 +191,12 @@ public class MainActivity extends Activity {
     }
 
     private void updateKeepScreenOn() {
-        boolean on = bigViewOpen && audioPlaying && !RadioLibraryService.carConnected() && isCharging();
+        boolean on = bigViewOpen && audioPlaying && charging && !RadioLibraryService.carConnected();
+        if (screenKeptOn == null || screenKeptOn != on) {
+            DiagLog.log("big view keep screen on=" + on + " (open=" + bigViewOpen + " playing=" + audioPlaying
+                    + " charging=" + charging + ")");
+            screenKeptOn = on;
+        }
         if (on) getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         else getWindow().clearFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
     }
@@ -203,6 +213,7 @@ public class MainActivity extends Activity {
             Log.w("MainActivity", "Can't watch charging", e);
         }
         audioPlaying = getSharedPreferences("RadioPrefs", MODE_PRIVATE).getBoolean("is_playing", false);
+        charging = isCharging();
         updateKeepScreenOn();
         // The player sends "playing", song titles etc. to MainActivity.instance.
         // Make sure that's the screen actually showing, or the page is left
@@ -294,6 +305,18 @@ public class MainActivity extends Activity {
         @JavascriptInterface
         public void artSearch(int id, String term) {
             ArtLookup.search(MainActivity.this, id, term);
+        }
+
+        /** The station's own cover for this song (stations with a cover feed), "" if none; answers via window.__artResult. */
+        @JavascriptInterface
+        public void stationArt(int id, String streamUrl, String artist, String title) {
+            ArtLookup.stationCover(MainActivity.this, id, streamUrl, artist, title);
+        }
+
+        /** A backup cover when iTunes has none (Deezer, then MusicBrainz), "" if none; answers via window.__artResult. */
+        @JavascriptInterface
+        public void backupArt(int id, String artist, String title) {
+            ArtLookup.backupCover(MainActivity.this, id, artist, title);
         }
 
         /** Hidden: long-press the title in the page. Shares the diagnostic log as a text file. */

@@ -2051,7 +2051,9 @@ public class RadioLibraryService extends MediaLibraryService {
             applyCarSong(song, null, mediaId, seq);
         };
         songHandler.postDelayed(showWithoutCover, COVER_WAIT_MS);
-        ArtLookup.findCover(artist, title, cover -> {
+        String streamUrl = item.localConfiguration != null ? item.localConfiguration.uri.toString()
+                : (item.requestMetadata != null && item.requestMetadata.mediaUri != null ? item.requestMetadata.mediaUri.toString() : "");
+        ArtLookup.findCover(streamUrl, artist, title, cover -> {
             if (seq != carArtSeq) return;                     // a newer song or station since
             if (!shown[0]) {
                 shown[0] = true;
