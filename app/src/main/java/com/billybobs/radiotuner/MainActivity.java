@@ -200,6 +200,44 @@ public class MainActivity extends Activity {
 
     /** Called from the page's own JS to actually drive playback natively. */
     private class PlaybackBridge {
+        /** A line from the page for the diagnostic log (album-art lookups), kept short. */
+        @JavascriptInterface
+        public void diag(String msg) {
+            if (msg == null) return;
+            DiagLog.log(msg.length() > 200 ? msg.substring(0, 200) : msg);
+        }
+
+        /**
+         * A station's picture as Android Auto shows it (your logo, the app's,
+         * one found on its website, or a drawn name tile) as a data: URL, for
+         * the big now-playing view. "" if the station or picture isn't found.
+         */
+        @JavascriptInterface
+        public String getStationArt(String name) {
+            try {
+                for (StationLibrary.Station s : StationLibrary.getAllStations()) {
+                    if (!s.name.equals(name)) continue;
+                    try (java.io.InputStream in = getContentResolver().openInputStream(StationArtworkProvider.uriFor(s))) {
+                        if (in == null) return "";
+                        java.io.ByteArrayOutputStream out = new java.io.ByteArrayOutputStream();
+                        byte[] buf = new byte[8192];
+                        int n;
+                        while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
+                        return "data:image/png;base64," + android.util.Base64.encodeToString(out.toByteArray(), android.util.Base64.NO_WRAP);
+                    }
+                }
+            } catch (Exception e) {
+                Log.w("MainActivity", "No station picture for " + name, e);
+            }
+            return "";
+        }
+
+        /** Album-art search for the page (it can't reach iTunes itself); answers via window.__artResult. */
+        @JavascriptInterface
+        public void artSearch(int id, String term) {
+            ArtLookup.search(MainActivity.this, id, term);
+        }
+
         /** Hidden: long-press the title in the page. Shares the diagnostic log as a text file. */
         @JavascriptInterface
         public void shareLog() {
@@ -585,7 +623,8 @@ public class MainActivity extends Activity {
      * onCreate; older versions through onBackPressed.
      */
     private void handleBack() {
-        webView.evaluateJavascript("(window.__whEditOpen&&window.__whEditOpen())?(window.__whEditClose(),'1'):'0'", value -> {
+        webView.evaluateJavascript("(window.__whEditOpen&&window.__whEditOpen())?(window.__whEditClose(),'1')"
+                + ":(window.__whBigOpen&&window.__whBigOpen())?(window.__whBigClose(),'1'):'0'", value -> {
             if (value != null && value.contains("1")) return;
             if (webView.canGoBack()) {
                 webView.goBack();

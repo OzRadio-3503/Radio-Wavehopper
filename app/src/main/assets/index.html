@@ -509,6 +509,48 @@
   </div>
 </div>
 
+<!-- Big "now playing" view: tap the small album cover to open, tap the big picture (or Back) to close. Phone screen only. -->
+<style>
+  #npBig{position:fixed;inset:0;z-index:60;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;
+    padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
+    background:radial-gradient(120% 80% at 50% 0%,#24242a 0%,var(--plastic-dark) 60%,#0c0c0e 100%);color:var(--ink);text-align:center}
+  #npBig.open{display:flex}
+  #npBigStation{font-family:'Share Tech Mono',monospace;font-size:15px;letter-spacing:1.5px;color:var(--lcd-text);max-width:92vw;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #npBigArtWrap{width:min(78vw,52vh,400px);aspect-ratio:1;border-radius:16px;overflow:hidden;cursor:pointer;
+    box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);background:#111;display:flex;align-items:center;justify-content:center}
+  #npBigArt{width:100%;height:100%;object-fit:cover;display:block}
+  #npBigCard{display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;
+    background:linear-gradient(160deg,var(--lcd-bg),#06100b);color:var(--lcd-text);font-family:'Share Tech Mono',monospace}
+  #npBigCard b{font-size:clamp(22px,7vw,34px);line-height:1.1;font-weight:700;word-break:break-word}
+  #npBigCard span{font-size:16px;letter-spacing:2px;color:var(--ink);opacity:.8}
+  #npBigTitle{font-family:'Rubik',sans-serif;font-weight:700;font-size:clamp(20px,6vw,26px);line-height:1.2;max-width:90vw;margin-top:4px}
+  #npBigArtist{font-family:'Rubik',sans-serif;font-size:17px;color:var(--chrome-2);max-width:90vw;min-height:1.3em}
+  #npBigControls{display:flex;align-items:center;gap:26px;margin-top:6px}
+  #npBigControls button{border:0;border-radius:50%;display:flex;align-items:center;justify-content:center;cursor:pointer;color:#fff}
+  #npBigPrev,#npBigNext{width:56px;height:56px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1.5px rgba(0,229,255,.45);color:var(--cyan)}
+  #npBigPlay{width:84px;height:84px;background:radial-gradient(circle at 35% 30%,#ff5aae,var(--pink) 60%,#b8005f);box-shadow:0 8px 22px rgba(255,45,149,.45)}
+  #npBigControls svg{width:28px;height:28px}
+  #npBigPlay svg{width:36px;height:36px;fill:#fff}
+  #npBigHint{font-size:12px;color:var(--chrome-2);opacity:.7;font-family:'Share Tech Mono',monospace;letter-spacing:1px}
+  #albumArt{cursor:pointer}
+</style>
+<div id="npBig" role="dialog" aria-label="Now playing">
+  <div id="npBigStation"></div>
+  <div id="npBigArtWrap" title="Tap to go back">
+    <img id="npBigArt" alt="">
+    <div id="npBigCard"><b id="npBigCardName"></b><span id="npBigCardFreq"></span></div>
+  </div>
+  <div id="npBigTitle"></div>
+  <div id="npBigArtist"></div>
+  <div id="npBigControls">
+    <button id="npBigPrev" aria-label="Previous station"><svg viewBox="0 0 24 24" fill="none"><path d="M15 5l-7 7 7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <button id="npBigPlay" aria-label="Play or pause"><svg id="npBigPlayIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    <button id="npBigNext" aria-label="Next station"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+  </div>
+  <div id="npBigHint">TAP THE PICTURE TO GO BACK</div>
+</div>
+
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/dashjs/4.7.4/dash.all.min.js"></script>
 <script>
@@ -1302,31 +1344,87 @@
   const DEFAULT_ART = 'data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="%23f3d98a"><path d="M12 3v10.55c-.59-.34-1.28-.55-2-.55-2.21 0-4 1.79-4 4s1.79 4 4 4 4-1.79 4-4V7h4V3h-6z"/></svg>';
   const albumArtImg = document.getElementById('albumArt');
 
+  // Album art from the iTunes Search API. Each new song starts a lookup; only
+  // the newest lookup may change the picture, so a slow answer for an earlier
+  // title can't overwrite a newer one. A result is used only if its artist (or,
+  // with no artist, its song name) matches what the station sent, so a show name
+  // or an advert doesn't pull in some random cover. Each lookup is logged.
+  let artSeq = 0;
+  const artDiag = msg => { try { window.AndroidBridge && window.AndroidBridge.diag && window.AndroidBridge.diag('art: ' + msg); } catch (e) {} };
+  const artNorm = s => String(s || '').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g, '')
+    .replace(/[‘’`]/g, "'").replace(/&/g, ' and ').replace(/[^a-z0-9' ]+/g, ' ').replace(/\s+/g, ' ').trim();
+  // "(Live) (1972)", "[Remastered 2011]", "feat. X", " from 1973" and the like confuse the search.
+  const artClean = s => String(s || '')
+    .replace(/\s*[\(\[][^\)\]]*[\)\]]/g, ' ')
+    .replace(/\s+(feat\.?|ft\.?|featuring)\s+.*$/i, ' ')
+    .replace(/\s+from\s+(19|20)\d\d\s*$/i, ' ')
+    .replace(/\s+/g, ' ').trim();
+  const artistOk = (want, got) => {
+    const a = artNorm(want), b = artNorm(got);
+    if (!a || !b) return false;
+    const a1 = a.replace(/^the /, ''), b1 = b.replace(/^the /, '');
+    if (a1 === b1 || b1.includes(a1) || a1.includes(b1)) return true;
+    // "Hall & Oates" = "Daryl Hall & John Oates": every word of one is in the other.
+    const words = x => x.split(' ').filter(w => w && w !== 'and' && w !== 'the');
+    const wa = words(a1), wb = words(b1);
+    const [short, long] = wa.length <= wb.length ? [wa, wb] : [wb, wa];
+    return short.length > 0 && short.every(w => long.includes(w));
+  };
+  // Inside the app the page can't reach iTunes itself (the WebView refuses it),
+  // so the Android side does the request and hands back the JSON (ArtLookup.java).
+  const artWaiting = new Map();
+  let artReqId = 0;
+  window.__artResult = (id, body, error) => {
+    const w = artWaiting.get(id);
+    if (!w) return;
+    artWaiting.delete(id);
+    if (error) w.reject(new Error(error)); else w.resolve(body);
+  };
+  function itunesJson(term){
+    const bridge = window.AndroidBridge;
+    if (bridge && bridge.artSearch) {
+      return new Promise((resolve, reject) => {
+        const id = ++artReqId;
+        artWaiting.set(id, { resolve, reject });
+        setTimeout(() => { if (artWaiting.delete(id)) reject(new Error('timed out')); }, 15000);
+        try { bridge.artSearch(id, term); } catch (e) { artWaiting.delete(id); reject(e); }
+      }).then(body => JSON.parse(body));
+    }
+    return fetch('https://itunes.apple.com/search?term=' + encodeURIComponent(term) + '&entity=song&limit=5')
+      .then(resp => { if (!resp.ok) throw new Error('HTTP ' + resp.status); return resp.json(); });
+  }
+  async function artSearch(artist, title){
+    const data = await itunesJson((artist ? artist + ' ' : '') + title);
+    const results = (data && data.results) || [];
+    const hit = results.find(r => r.artworkUrl100 && (artist
+      ? artistOk(artist, r.artistName)
+      : artNorm(r.trackName).startsWith(artNorm(title).slice(0, 12))));
+    return hit ? hit.artworkUrl100.replace('100x100bb', '300x300bb') : null;
+  }
+  function showArt(src){
+    if (!albumArtImg) return;
+    albumArtImg.src = src;
+    albumArtImg.style.display = 'block';
+  }
+
   async function fetchAlbumArt(artist, title) {
     if (!albumArtImg) return;
-    if (!artist && !title) {
-      albumArtImg.src = DEFAULT_ART;
-      albumArtImg.style.display = 'block';
-      return;
-    }
+    const seq = ++artSeq;
+    if (!artist && !title) { showArt(DEFAULT_ART); return; }
+    const a = artClean(artist), t = artClean(title) || String(title || '').trim();
+    const label = (artist ? artist + ' - ' : '') + (title || '');
     try {
-      const query = encodeURIComponent((artist ? artist + ' ' : '') + (title || ''));
-      const resp = await fetch(`https://itunes.apple.com/search?term=${query}&entity=song&limit=1`);
-      const data = await resp.json();
-      if (data && data.results && data.results.length > 0) {
-        let artUrl = data.results[0].artworkUrl100;
-        if (artUrl) {
-          artUrl = artUrl.replace('100x100bb', '300x300bb');
-          albumArtImg.src = artUrl;
-          albumArtImg.style.display = 'block';
-          return;
-        }
-      }
+      // As sent, then the other way round (some stations send "Song - Artist").
+      let url = await artSearch(a, t);
+      if (!url && a && t) url = await artSearch(t, a);
+      if (seq !== artSeq) return;   // a newer song has started its own lookup
+      if (url) { artDiag('found for ' + label); showArt(url); return; }
+      artDiag('none for ' + label);
     } catch (e) {
-      // ignore
+      if (seq !== artSeq) return;
+      artDiag('failed for ' + label + ' (' + (e && e.message || e) + ')');
     }
-    albumArtImg.src = DEFAULT_ART;
-    albumArtImg.style.display = 'block';
+    showArt(DEFAULT_ART);
   }
 
   // With Real frequency only on the Now Playing box always
@@ -3090,6 +3188,73 @@
   } else {
     render(openingFreq, {initial:true});
   }
+  // ---- Big "now playing" view (phone screen only) ----
+  // Tap the small album cover to open; tap the big picture or press Back to
+  // close. Shows the song's cover, or the station's logo (the same picture
+  // Android Auto uses) when there's no cover, or a name card if there's no
+  // logo either. The arrows work like the main screen's (tap or hold), and
+  // play presses the main play button, so they behave exactly the same. Kept in step by watching the
+  // main screen (song text, cover, play icon, status line).
+  (function(){
+    const big = document.getElementById('npBig');
+    if (!big || !albumArtImg) return;
+    const el = id => document.getElementById(id);
+    const logoCache = new Map();
+    function logoFor(st){
+      if (!st) return '';
+      if (logoCache.has(st.name)) return logoCache.get(st.name);
+      let d = '';
+      try { if (window.AndroidBridge && window.AndroidBridge.getStationArt) d = window.AndroidBridge.getStationArt(st.name) || ''; } catch (e) {}
+      if (!d) { try { if (window.AndroidBridge && window.AndroidBridge.getUserLogo) d = window.AndroidBridge.getUserLogo(st.name) || ''; } catch (e) {} }
+      if (!/^data:image\//.test(d)) d = '';
+      logoCache.set(st.name, d);
+      return d;
+    }
+    // The station on the dial (what the main screen shows), so the arrows update it straight away.
+    const shownStation = () => nearestStation(currentFreq) || currentPlayingStation;
+    function sync(){
+      if (!big.classList.contains('open')) return;
+      const st = shownStation();
+      el('npBigStation').textContent = st ? ((st.real ? st.real + ' \u00b7 ' : '') + st.name) : '';
+      // Song: "Artist — Title" from the main screen's Now Playing line.
+      const txt = nowPlayingText.classList.contains('empty') ? '' : (nowPlayingText.textContent || '').trim();
+      const parts = txt.split(' \u2014 ');
+      el('npBigTitle').textContent = txt ? (parts.length > 1 ? parts.slice(1).join(' \u2014 ') : txt) : (st ? st.name : '');
+      el('npBigArtist').textContent = txt && parts.length > 1 ? parts[0] : '';
+      // Picture: the song's cover, else the station logo, else a name card.
+      const cover = albumArtImg.getAttribute('src') || '';
+      const hasCover = cover && cover !== DEFAULT_ART && !cover.startsWith('data:image/svg');
+      const pic = hasCover ? cover : logoFor(st);
+      const img = el('npBigArt'), card = el('npBigCard');
+      if (pic) {
+        if (img.getAttribute('src') !== pic) img.src = pic;
+        img.style.display = 'block'; card.style.display = 'none';
+      } else {
+        img.style.display = 'none'; card.style.display = 'flex';
+        el('npBigCardName').textContent = st ? st.name : '';
+        el('npBigCardFreq').textContent = st && st.real ? st.real : '';
+      }
+      el('npBigPlayIcon').innerHTML = playIcon.innerHTML;
+    }
+    let tick = null;
+    function open(){ big.classList.add('open'); sync(); if (!tick) tick = setInterval(sync, 1000); }
+    function close(){ big.classList.remove('open'); if (tick) { clearInterval(tick); tick = null; } }
+    window.__whBigOpen = () => big.classList.contains('open');
+    window.__whBigClose = close;
+    albumArtImg.addEventListener('click', open);
+    el('npBigArtWrap').addEventListener('click', close);
+    // Same as the main screen's arrows: tap for the next station, hold to scan.
+    bindHoldTune(el('npBigPrev'), -1);
+    bindHoldTune(el('npBigNext'), 1);
+    el('npBigPlay').addEventListener('click', () => { if (!playBtn.disabled) playBtn.click(); });
+    const mo = new MutationObserver(() => sync());
+    mo.observe(nowPlayingText, { childList: true, characterData: true, subtree: true, attributes: true });
+    mo.observe(albumArtImg, { attributes: true, attributeFilter: ['src'] });
+    mo.observe(playIcon, { childList: true, subtree: true });
+    mo.observe(document.getElementById('statusText'), { childList: true, characterData: true, subtree: true });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && big.classList.contains('open')) close(); });
+  })();
+
   window.__wh = { stations: allStations, STATION_GROUPS, DAB_BLOCKS, LEGACY_KEY_NAMES, CONTINENT_CODES, steadyStreamUrl, userData, twoLists, PHONE_LIST, CAR_LIST, realOnly, getBandLock: () => bandLock, getCurrentFreq: () => currentFreq };
   // Closing the Edit screen reloads the page; keep Band Lock on across that one reload.
   try {

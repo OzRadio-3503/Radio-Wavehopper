@@ -1770,10 +1770,14 @@ public class RadioLibraryService extends MediaLibraryService {
                             .build();
                 }
                 if (!carSong.isEmpty() && item.mediaId.equals(carSongMediaId)) {
-                    return item.mediaMetadata.buildUpon()
+                    MediaMetadata.Builder b = item.mediaMetadata.buildUpon()
                             .setArtist(carSong)
-                            .setSubtitle(carSong)
-                            .build();
+                            .setSubtitle(carSong);
+                    // The song's album cover, when found, in place of the station logo.
+                    if (carArt != null) {
+                        b.setArtworkUri(null).setArtworkData(carArt, MediaMetadata.PICTURE_TYPE_FRONT_COVER);
+                    }
+                    return b.build();
                 }
                 return item.mediaMetadata;
             }
@@ -1970,6 +1974,12 @@ public class RadioLibraryService extends MediaLibraryService {
     private String carSongMediaId = "";
     /** The newest song not yet shown, waiting for SONG_MIN_GAP_MS to pass. */
     private String pendingSong = "";
+    private String pendingArtist = "", pendingTitle = "";
+    /** Album cover for carSong (JPEG), or null: the station's logo shows. */
+    private byte[] carArt = null;
+    /** Bumped for every song shown and every station change, so a slow cover can't land on the wrong song. */
+    private int carArtSeq = 0;
+    private static final long COVER_WAIT_MS = 5_000L;
     private long carSongShownAt = 0;
     private static final long SONG_MIN_GAP_MS = 20_000L;
     private final Handler songHandler = new Handler(Looper.getMainLooper());
@@ -1989,6 +1999,8 @@ public class RadioLibraryService extends MediaLibraryService {
         }
         if (song.equals(carSong)) { pendingSong = ""; return; }
         pendingSong = song;
+        pendingArtist = artist;
+        pendingTitle = title;
         songHandler.removeCallbacks(showPendingSong);
         long wait = carSongShownAt + SONG_MIN_GAP_MS - android.os.SystemClock.elapsedRealtime();
         if (wait <= 0) showPendingSong(); else songHandler.postDelayed(showPendingSong, wait);
@@ -1997,16 +2009,53 @@ public class RadioLibraryService extends MediaLibraryService {
     private void showPendingSong() {
         MediaItem item = player != null ? player.getCurrentMediaItem() : null;
         if (pendingSong.isEmpty() || item == null || !item.mediaId.equals(carSongMediaId)) return;
-        carSong = pendingSong;
+        final String song = pendingSong, artist = pendingArtist, title = pendingTitle;
+        final String mediaId = carSongMediaId;
         pendingSong = "";
         carSongShownAt = android.os.SystemClock.elapsedRealtime();
-        DiagLog.log("carUI song: " + carSong);
+        final int seq = ++carArtSeq;
+        // The song's album cover replaces the station logo while it plays.
+        // Text and cover go to the car together (one redraw), waiting up to
+        // COVER_WAIT_MS for the cover; a repeat song comes from the cache.
+        byte[] cached = ArtLookup.cached(artist, title);
+        if (cached != null) {
+            applyCarSong(song, ArtLookup.isMiss(cached) ? null : cached, mediaId, seq);
+            return;
+        }
+        final boolean[] shown = {false};
+        final Runnable showWithoutCover = () -> {
+            if (shown[0]) return;
+            shown[0] = true;
+            applyCarSong(song, null, mediaId, seq);
+        };
+        songHandler.postDelayed(showWithoutCover, COVER_WAIT_MS);
+        ArtLookup.findCover(artist, title, cover -> {
+            if (seq != carArtSeq) return;                     // a newer song or station since
+            if (!shown[0]) {
+                shown[0] = true;
+                songHandler.removeCallbacks(showWithoutCover);
+                applyCarSong(song, cover, mediaId, seq);
+            } else if (cover != null && song.equals(carSong)) {
+                carArt = cover;                               // late cover: swap it in now
+                tellCarDetailsChanged();
+            }
+        });
+    }
+
+    private void applyCarSong(String song, byte[] cover, String mediaId, int seq) {
+        MediaItem item = player != null ? player.getCurrentMediaItem() : null;
+        if (seq != carArtSeq || item == null || !item.mediaId.equals(mediaId)) return;
+        carSong = song;
+        carArt = cover;
+        DiagLog.log("carUI song: " + carSong + (cover != null ? " (with cover)" : ""));
         tellCarDetailsChanged();
     }
 
     /** Station changed: forget the last station's song. */
     private void clearCarSong() {
-        songHandler.removeCallbacks(showPendingSong);
+        songHandler.removeCallbacks(showPendingSong);   // a waiting cover is dropped by carArtSeq
+        carArtSeq++;
+        carArt = null;
         carSong = "";
         pendingSong = "";
         carSongMediaId = "";
