@@ -515,9 +515,10 @@
     padding:max(24px,env(safe-area-inset-top)) 22px max(24px,env(safe-area-inset-bottom));
     background:radial-gradient(120% 80% at 50% 0%,#24242a 0%,var(--plastic-dark) 60%,#0c0c0e 100%);color:var(--ink);text-align:center}
   #npBig.open{display:flex}
+  #npBig{touch-action:none;will-change:transform;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
   #npBigStation{font-family:'Share Tech Mono',monospace;font-size:15px;letter-spacing:1.5px;color:var(--lcd-text);max-width:92vw;
     white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-  #npBigArtWrap{width:min(78vw,52vh,400px);aspect-ratio:1;border-radius:16px;overflow:hidden;cursor:pointer;
+  #npBigArtWrap{width:min(78vw,52vh,400px);aspect-ratio:1;border-radius:16px;overflow:hidden;
     box-shadow:0 18px 40px rgba(0,0,0,.55),0 0 0 1px rgba(255,255,255,.06);background:#111;display:flex;align-items:center;justify-content:center}
   #npBigArt{width:100%;height:100%;object-fit:cover;display:block}
   #npBigCard{display:none;width:100%;height:100%;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:18px;
@@ -537,8 +538,8 @@
 </style>
 <div id="npBig" role="dialog" aria-label="Now playing">
   <div id="npBigStation"></div>
-  <div id="npBigArtWrap" title="Tap to go back">
-    <img id="npBigArt" alt="">
+  <div id="npBigArtWrap">
+    <img id="npBigArt" alt="" draggable="false">
     <div id="npBigCard"><b id="npBigCardName"></b><span id="npBigCardFreq"></span></div>
   </div>
   <div id="npBigTitle"></div>
@@ -548,7 +549,7 @@
     <button id="npBigPlay" aria-label="Play or pause"><svg id="npBigPlayIcon" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
     <button id="npBigNext" aria-label="Next station"><svg viewBox="0 0 24 24" fill="none"><path d="M9 5l7 7-7 7" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
   </div>
-  <div id="npBigHint">TAP THE PICTURE TO GO BACK</div>
+  <div id="npBigHint">SWIPE DOWN TO GO BACK</div>
 </div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js"></script>
@@ -3302,11 +3303,44 @@
     // The phone keeps the screen on while this view is open and the phone is charging.
     function keepOn(on){ try { if (window.AndroidBridge && AndroidBridge.setBigView) AndroidBridge.setBigView(on); } catch (e) {} }
     function open(){ big.classList.add('open'); sync(); if (!tick) tick = setInterval(sync, 1000); keepOn(true); }
-    function close(){ big.classList.remove('open'); if (tick) { clearInterval(tick); tick = null; } keepOn(false); }
+    function close(){ big.classList.remove('open'); big.style.transition = ''; big.style.transform = ''; big.style.opacity = ''; if (tick) { clearInterval(tick); tick = null; } keepOn(false); }
     window.__whBigOpen = () => big.classList.contains('open');
     window.__whBigClose = close;
     albumArtImg.addEventListener('click', open);
-    el('npBigArtWrap').addEventListener('click', close);
+    // Swipe down anywhere (except on the buttons) to go back; the view follows the finger.
+    (function swipeDown(){
+      let id = null, y0 = 0, x0 = 0, t0 = 0, dy = 0, vertical = null;
+      const reset = () => { big.style.transition = 'transform .2s ease, opacity .2s ease'; big.style.transform = ''; big.style.opacity = ''; };
+      big.addEventListener('pointerdown', e => {
+        if (id !== null || e.target.closest('#npBigControls')) return;
+        id = e.pointerId; y0 = e.clientY; x0 = e.clientX; t0 = Date.now(); dy = 0; vertical = null;
+        big.style.transition = 'none';
+        try { big.setPointerCapture(id); } catch (err) {}
+      });
+      big.addEventListener('pointermove', e => {
+        if (e.pointerId !== id) return;
+        const ddy = e.clientY - y0, ddx = e.clientX - x0;
+        if (vertical === null && (Math.abs(ddy) > 8 || Math.abs(ddx) > 8)) vertical = Math.abs(ddy) > Math.abs(ddx);
+        if (!vertical) return;
+        dy = Math.max(0, ddy);
+        big.style.transform = 'translateY(' + dy + 'px)';
+        big.style.opacity = String(Math.max(0.35, 1 - dy / (window.innerHeight * 0.9)));
+      });
+      const end = e => {
+        if (e.pointerId !== id) return;
+        id = null;
+        const fast = dy > 40 && dy / Math.max(1, Date.now() - t0) > 0.5;
+        if (vertical && (dy > Math.min(140, window.innerHeight * 0.18) || fast)) {
+          big.style.transition = 'transform .18s ease-in, opacity .18s ease-in';
+          big.style.transform = 'translateY(' + window.innerHeight + 'px)';
+          big.style.opacity = '0';
+          setTimeout(close, 180);
+        } else reset();
+      };
+      big.addEventListener('pointerup', end);
+      big.addEventListener('dragstart', e => e.preventDefault());   // a picture drag would cancel the swipe
+      big.addEventListener('pointercancel', end);
+    })();
     // Same as the main screen's arrows: tap for the next station, hold to scan.
     bindHoldTune(el('npBigPrev'), -1);
     bindHoldTune(el('npBigNext'), 1);
