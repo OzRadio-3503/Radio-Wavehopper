@@ -13,8 +13,8 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  87.70 MHz - Sports Nation WLG NZ [1233 AM · NZ] (https://sen.streamguys1.com/SENZ-AAC/playlist.m3u8) [HLS]
  87.80 MHz - ABC Sports [DAB only · block 9C · AU] (https://mediaserviceslive.akamaized.net/hls/live/2038320/grandstand/master.m3u8) [HLS]
  87.85 MHz - ABC Sports DAB [DAB only · block 9C · AU] (https://signal.ozdatahub.com/api/dab/rec/live.mp4?mux=9C&sid=0x3001)
+ 87.88 MHz - talkSPORT 2 [DAB only · block 11A · UK] (https://talksport.live.stream.broadcasting.news/stream2)
  87.90 MHz - BBC Radio 5 Sports Extra [DAB only · block 12B · UK] (https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/uk/audio_syndication_low_sbr_v1/cfs/bbc_radio_five_live_sports_extra.m3u8) [HLS]
- 88.00 MHz - talkSPORT 2 [DAB only · block 11A · UK] (https://talksport.live.stream.broadcasting.news/stream2)
  88.10 MHz - ABC Cricket [Internet only · AU] (https://mediaserviceslive.akamaized.net/hls/live/2118991/sportitinerant/v0-221.m3u8) [HLS]
  88.20 MHz - Guerilla Cricket [Internet only · UK] (https://s3.voscast.com:11173/1)
  88.30 MHz - SEN Fanatic [Internet only · AU] (https://d36bzojkpuw7nh.cloudfront.net/playlist.m3u8) [HLS]

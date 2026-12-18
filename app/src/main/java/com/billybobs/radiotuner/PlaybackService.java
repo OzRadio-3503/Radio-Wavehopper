@@ -252,6 +252,7 @@ public class PlaybackService extends Service {
         super.onCreate();
         UserStations.ensure(this);
         running = true;
+        current = this;
         broadcasterNowPlaying = new BroadcasterNowPlaying("phone",
                 new BroadcasterNowPlaying.Source() {
                     @Override public String url() { return currentStationUrl; }
@@ -1270,6 +1271,53 @@ public class PlaybackService extends Service {
         return true;
     }
 
+    /** The running phone player (null when it isn't running). */
+    private static volatile PlaybackService current;
+
+    /**
+     * The Android Auto player started with no car (a stray Bluetooth or
+     * lock-screen "play"): play that station here instead. Main thread only.
+     * False if the phone player isn't running or the station isn't known.
+     */
+    static boolean takeOverFromCarPlayer(String name) {
+        PlaybackService p = current;
+        StationLibrary.Station s = stationNamed(name);
+        if (p == null || s == null) return false;
+        p.playStationNow(s);
+        return true;
+    }
+
+    /**
+     * Android Auto has just connected. If the phone's own player is playing
+     * (a "play" pressed a moment before the car registered), move that
+     * station to the car's player, so Android Auto shows it playing instead
+     * of just the station list, and there aren't two players.
+     */
+    static void moveToCarIfPlaying() {
+        PlaybackService p = current;
+        if (p == null || p.playingTestStream) return;
+        boolean playing = p.usingLegacyPlayer
+                ? (p.legacyPlayer != null && p.legacyPlayer.isPlaying())
+                : (p.player != null && p.player.getPlayWhenReady());
+        StationLibrary.Station s = stationNamed(p.currentStationName);
+        if (!playing || s == null) return;
+        DiagLog.log("phone: car connected while playing " + s.name + ", moving it to the car");
+        p.playStationNow(s);
+    }
+
+    /** Whether takeOverFromCarPlayer would work for this station right now. */
+    static boolean canTakeOverFromCarPlayer(String name) {
+        return current != null && stationNamed(name) != null;
+    }
+
+    private static StationLibrary.Station stationNamed(String name) {
+        if (name == null) return null;
+        for (StationLibrary.Station s : StationLibrary.getAllStations()) {
+            if (name.equals(s.name)) return s;
+        }
+        return null;
+    }
+
     private void playStationNow(StationLibrary.Station s) {
         Intent i = new Intent(this, PlaybackService.class).setAction(ACTION_PLAY_STATION);
         i.putExtra(EXTRA_FREQ, s.freq);
@@ -1506,6 +1554,7 @@ public class PlaybackService extends Service {
     @Override
     public void onDestroy() {
         running = false;
+        if (current == this) current = null;
         if (broadcasterNowPlaying != null) broadcasterNowPlaying.stop();
         DiagLog.log("=== service destroyed ===");
         dropoutHandler.removeCallbacksAndMessages(null);

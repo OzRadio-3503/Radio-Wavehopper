@@ -43,6 +43,7 @@ public final class UserStations {
         LEGACY_KEY_NAMES.put("101.90", "Retro Stream (weekends only)");
         LEGACY_KEY_NAMES.put("102.00", "Station X");
         LEGACY_KEY_NAMES.put("102.10", "The Fresh Mix");
+        LEGACY_KEY_NAMES.put("88.00", "talkSPORT 2");      // moved to 87.88, before BBC Radio 5 Sports Extra
     }
 
     /** Categories the listener hid, by name ("France"). */

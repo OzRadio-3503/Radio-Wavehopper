@@ -351,6 +351,18 @@ public final class StationLibrary {
      */
     private static final String LAYOUT8_TO_LAYOUT9 = "101.6=99.16,101.8=99.68,101.9=93.34,102.0=93.36,102.1=99.17";
 
+    /** Layout 9 -> 10: talkSPORT 2 (DAB 11A) moved before BBC Radio 5 Sports Extra (12B). */
+    private static final String LAYOUT9_TO_LAYOUT10 = "88.0=87.88";
+
+    /** New frequency for a layout-9 one, or null if that station didn't move. */
+    public static String layout10FreqFor(String layout9Freq) {
+        for (String pair : LAYOUT9_TO_LAYOUT10.split(",")) {
+            int eq = pair.indexOf('=');
+            if (pair.substring(0, eq).equals(layout9Freq)) return pair.substring(eq + 1);
+        }
+        return null;
+    }
+
     /** New frequency for a layout-8 one, or null if that station didn't move. */
     public static String layout9FreqFor(String layout8Freq) {
         for (String pair : LAYOUT8_TO_LAYOUT9.split(",")) {
@@ -554,8 +566,8 @@ public final class StationLibrary {
         stations.add(new Station(87.7, "Sports Nation WLG NZ", "1233 AM", "https://sen.streamguys1.com/SENZ-AAC/playlist.m3u8"));
         stations.add(new Station(87.8, "ABC Sports", "DAB only", "https://mediaserviceslive.akamaized.net/hls/live/2038320/grandstand/master.m3u8"));
         stations.add(new Station(87.85, "ABC Sports DAB", "DAB only", "https://signal.ozdatahub.com/api/dab/rec/live.mp4?mux=9C&sid=0x3001"));
+        stations.add(new Station(87.88, "talkSPORT 2", "DAB only", "https://talksport.live.stream.broadcasting.news/stream2"));
         stations.add(new Station(87.9, "BBC Radio 5 Sports Extra", "DAB only", "https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/uk/audio_syndication_low_sbr_v1/cfs/bbc_radio_five_live_sports_extra.m3u8"));
-        stations.add(new Station(88.0, "talkSPORT 2", "DAB only", "https://talksport.live.stream.broadcasting.news/stream2"));
         stations.add(new Station(88.1, "ABC Cricket", "Internet only", "https://mediaserviceslive.akamaized.net/hls/live/2118991/sportitinerant/v0-221.m3u8"));
         stations.add(new Station(88.2, "Guerilla Cricket", "Internet only", "https://s3.voscast.com:11173/1"));
         stations.add(new Station(88.3, "SEN Fanatic", "Internet only", "https://d36bzojkpuw7nh.cloudfront.net/playlist.m3u8"));

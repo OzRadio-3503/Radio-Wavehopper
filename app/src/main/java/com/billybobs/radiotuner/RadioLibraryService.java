@@ -158,6 +158,7 @@ public class RadioLibraryService extends MediaLibraryService {
         }
         if (connected != lastCarConnected) {
             lastCarConnected = connected;
+            if (connected) new Handler(Looper.getMainLooper()).post(PlaybackService::moveToCarIfPlaying);
             DiagLog.log("carUI carConnected=" + connected + " (androidAuto=" + aa + " carMode=" + carMode
                     + " projection=" + projection + ")");
         }
@@ -530,8 +531,8 @@ public class RadioLibraryService extends MediaLibraryService {
     private void migrateSavedStation() {
         android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         int layout = prefs.getInt(KEY_LAYOUT, 1);
-        if (layout >= 9) return;
-        android.content.SharedPreferences.Editor edit = prefs.edit().putInt(KEY_LAYOUT, 9);
+        if (layout >= 10) return;
+        android.content.SharedPreferences.Editor edit = prefs.edit().putInt(KEY_LAYOUT, 10);
         String id = prefs.getString(KEY_LAST_STATION, null);
         if (id != null && id.startsWith("station_")) {
             String freq = id.substring("station_".length());
@@ -563,7 +564,11 @@ public class RadioLibraryService extends MediaLibraryService {
                 String moved = StationLibrary.layout8FreqFor(freq);
                 if (moved != null) freq = moved;
             }
-            String moved = StationLibrary.layout9FreqFor(freq);
+            if (layout < 9) {
+                String moved = StationLibrary.layout9FreqFor(freq);
+                if (moved != null) freq = moved;
+            }
+            String moved = StationLibrary.layout10FreqFor(freq);
             if (moved != null) freq = moved;
             edit.putString(KEY_LAST_STATION, "station_" + freq);
         }
@@ -654,6 +659,68 @@ public class RadioLibraryService extends MediaLibraryService {
                 + " | phone newer=" + (phoneAt > carAt));
         return pick;
     }
+
+    /**
+     * The phone's last station when it was played more recently than the
+     * car's but isn't in the car's list; null otherwise.
+     */
+    private StationLibrary.Station newerPhoneStationOutsideList() {
+        long carAt = getSharedPreferences(PREFS, MODE_PRIVATE).getLong(KEY_LAST_STATION_AT, 0L);
+        android.content.SharedPreferences phonePrefs = getSharedPreferences("RadioPrefs", MODE_PRIVATE);
+        if (phonePrefs.getLong("last_station_at", 0L) <= carAt) return null;
+        String name = phonePrefs.getString("last_station_title", "");
+        if (name.isEmpty() || indexOfStationNamed(name) >= 0) return null;
+        for (StationLibrary.Station s : StationLibrary.getAllStations()) {
+            if (s.name.equals(name)) return s;
+        }
+        return null;
+    }
+
+    /**
+     * What to resume with (the car connecting, a "play" button, Assistant):
+     * the station you last picked, wherever you picked it. One picked on the
+     * phone that isn't in the car's list is slotted into the car's playlist
+     * at its place on the dial, as playFromPhone does, so next/previous step
+     * on from it. (Before, the car's own last station played instead - which
+     * also meant a stray Bluetooth "play" at home started a different station.)
+     */
+    private MediaSession.MediaItemsWithStartPosition resumeItems() {
+        StationLibrary.Station outside = newerPhoneStationOutsideList();
+        if (outside != null && stations != null) {
+            List<MediaItem> items = new ArrayList<>();
+            int at = 0;
+            for (StationLibrary.Station s : stations) {
+                if (s.freq < outside.freq) at++;
+                items.add(buildMediaItem(s));
+            }
+            items.add(at, buildMediaItem(outside));
+            DiagLog.log("carUI start station: phone's last (newer, not in car list, played anyway) -> " + outside.name);
+            return new MediaSession.MediaItemsWithStartPosition(items, at, 0L);
+        }
+        return new MediaSession.MediaItemsWithStartPosition(fullPlaylist(),
+                Math.max(0, combinedLastStationIndex()), 0L);
+    }
+
+    /**
+     * This player started without a car (a Bluetooth or lock-screen "play"
+     * reached it): after a few seconds, if there's still no car, hand the
+     * station to the phone's own player, so there's one player and the app's
+     * screen matches what you hear.
+     */
+    private final Handler phoneHandOffHandler = new Handler(Looper.getMainLooper());
+    private final Runnable phoneHandOffCheck = () -> {
+        if (player == null || !player.isPlaying() || carConnected()) return;
+        StationLibrary.Station s = currentStationAnywhere();
+        if (s == null) return;
+        if (!PlaybackService.canTakeOverFromCarPlayer(s.name)) {
+            // Phone player not running: carry on here rather than go quiet.
+            DiagLog.log("carUI hand-off: no car and no phone player to take " + s.name + ", carrying on here");
+            return;
+        }
+        player.pause();
+        PlaybackService.takeOverFromCarPlayer(s.name);
+        DiagLog.log("carUI hand-off: no car, " + s.name + " moved to the phone player");
+    };
 
     /**
      * Reconnects the current station without player.stop(). stop() puts the
@@ -1431,6 +1498,8 @@ public class RadioLibraryService extends MediaLibraryService {
             @Override
             public void onIsPlayingChanged(boolean isPlaying) {
                 if (isPlaying && carConnected()) usedInCar = true;
+                phoneHandOffHandler.removeCallbacks(phoneHandOffCheck);
+                if (isPlaying && !carConnected()) phoneHandOffHandler.postDelayed(phoneHandOffCheck, 3000);
                 mirrorToPhoneWidget();
                 if (isPlaying) {
                     cancelPhoneSleepTimer();
@@ -1674,11 +1743,10 @@ public class RadioLibraryService extends MediaLibraryService {
             public ListenableFuture<MediaSession.MediaItemsWithStartPosition> onPlaybackResumption(
                     @NonNull MediaSession mediaSession,
                     @NonNull MediaSession.ControllerInfo controller) {
-                int idx = Math.max(0, combinedLastStationIndex());
+                MediaSession.MediaItemsWithStartPosition resume = resumeItems();
                 DiagLog.log("carUI onPlaybackResumption: controller=" + controller.getPackageName()
-                        + " -> index " + idx);
-                return Futures.immediateFuture(
-                        new MediaSession.MediaItemsWithStartPosition(fullPlaylist(), idx, 0L));
+                        + " -> index " + resume.startIndex);
+                return Futures.immediateFuture(resume);
             }
 
             // Some Assistant / Android Auto versions route a voice "play X"
@@ -1888,9 +1956,9 @@ public class RadioLibraryService extends MediaLibraryService {
 
         // Show the last station on the car's player as soon as it connects,
         // ready to play (not auto-playing, and not connecting until asked).
-        int savedIdx = combinedLastStationIndex();
-        if (savedIdx >= 0) {
-            player.setMediaItems(fullPlaylist(), savedIdx, 0L);
+        MediaSession.MediaItemsWithStartPosition resume = resumeItems();
+        if (!resume.mediaItems.isEmpty()) {
+            player.setMediaItems(resume.mediaItems, resume.startIndex, 0L);
         }
     }
 
@@ -1907,11 +1975,11 @@ public class RadioLibraryService extends MediaLibraryService {
      */
     private void loadStationIfEmpty() {
         if (player == null || player.getMediaItemCount() > 0) return;
-        int idx = combinedLastStationIndex();
-        if (idx < 0) idx = 0;
         if (stations == null || stations.isEmpty()) return;
-        DiagLog.log("carUI loadStationIfEmpty: " + stations.get(idx).name);
-        player.setMediaItems(fullPlaylist(), idx, 0L);   // like onCreate: shown, not connecting until played
+        MediaSession.MediaItemsWithStartPosition resume = resumeItems();
+        if (resume.mediaItems.isEmpty()) return;
+        DiagLog.log("carUI loadStationIfEmpty: index " + resume.startIndex);
+        player.setMediaItems(resume.mediaItems, resume.startIndex, 0L);   // like onCreate: shown, not connecting until played
     }
 
     private void refreshStationsForCar() {
@@ -1975,6 +2043,7 @@ public class RadioLibraryService extends MediaLibraryService {
 
     @Override
     public void onDestroy() {
+        phoneHandOffHandler.removeCallbacksAndMessages(null);
         if (instance == this) instance = null;
         if (broadcasterNowPlaying != null) broadcasterNowPlaying.stop();
         lastCarConnected = false;
