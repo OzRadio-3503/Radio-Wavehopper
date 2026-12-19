@@ -158,7 +158,10 @@ public class RadioLibraryService extends MediaLibraryService {
         }
         if (connected != lastCarConnected) {
             lastCarConnected = connected;
-            if (connected) new Handler(Looper.getMainLooper()).post(PlaybackService::moveToCarIfPlaying);
+            if (connected) {
+                new Handler(Looper.getMainLooper()).post(PlaybackService::moveToCarIfPlaying);
+                startLeftCarWatch();
+            }
             DiagLog.log("carUI carConnected=" + connected + " (androidAuto=" + aa + " carMode=" + carMode
                     + " projection=" + projection + ")");
         }
@@ -210,6 +213,25 @@ public class RadioLibraryService extends MediaLibraryService {
      */
     private static volatile boolean usedInCar = false;
 
+    // Android Auto often stays bound after you unplug or switch the car off,
+    // so its disconnect callback doesn't come. While the car has been used,
+    // look every few seconds; once it's gone, hand back straight away, so the
+    // app's screen shows the car's station before you next press play there.
+    private static final Handler leftCarHandler = new Handler(Looper.getMainLooper());
+    private static final Runnable leftCarCheck = new Runnable() {
+        @Override
+        public void run() {
+            if (instance == null) return;
+            if (carConnected()) { leftCarHandler.postDelayed(this, 3000); return; }
+            handBackToPhone();
+        }
+    };
+
+    private static void startLeftCarWatch() {
+        leftCarHandler.removeCallbacks(leftCarCheck);
+        leftCarHandler.postDelayed(leftCarCheck, 3000);
+    }
+
     static void handBackToPhone() {
         RadioLibraryService car = instance;
         if (car == null || carConnected() || car.player == null) return;
@@ -234,6 +256,13 @@ public class RadioLibraryService extends MediaLibraryService {
                     .putBoolean("is_playing", false)
                     .apply();
             DiagLog.log("carUI handBackToPhone: " + s.name + (wasPlaying ? " (was playing, paused)" : ""));
+            // Move the app's dial to it now (not playing), so pressing play there
+            // continues the car's station rather than one from before the drive.
+            MainActivity act = MainActivity.instance;
+            if (act != null) {
+                act.runJs("window.NativeControls && window.NativeControls.onAppResume && "
+                        + "window.NativeControls.onAppResume(" + org.json.JSONObject.quote(s.name) + ");");
+            }
         }
         RadioWidgetProvider.refresh(car);
     }
