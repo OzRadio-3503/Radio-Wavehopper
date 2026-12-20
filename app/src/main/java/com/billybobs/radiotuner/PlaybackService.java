@@ -934,7 +934,11 @@ public class PlaybackService extends Service {
         // While Android Auto is connected, the car's player (RadioLibraryService)
         // does the playing, so the car screen and its buttons control what you
         // hear. The phone's play/pause/widget buttons are handed to it.
-        if (!RadioLibraryService.carConnected()) {
+        boolean phoneOnly = android.os.SystemClock.elapsedRealtime() < phoneOnlyUntil;
+        if (phoneOnly) {
+            // The car's player just failed to start a phone "play" (see
+            // playOnPhoneOnly): keep this on the phone for now.
+        } else if (!RadioLibraryService.carConnected()) {
             // Left the car with its player still loaded: stop it and carry its
             // station over to the phone, so there's never two players or a
             // mismatched widget/app.
@@ -1021,7 +1025,7 @@ public class PlaybackService extends Service {
                     }
                     if (station == null) station = findNearestStation(freq);
                 }
-                if (testUrl == null && station != null
+                if (testUrl == null && station != null && !phoneOnly
                         && RadioLibraryService.playFromPhone(station.name, station.freq)) {
                     // Android Auto is connected: the car's player plays it.
                     // (Testing a stream from the station editor still plays
@@ -1295,15 +1299,33 @@ public class PlaybackService extends Service {
         return true;
     }
 
+    /** Until when the phone's buttons stay on the phone player (see playOnPhoneOnly). */
+    private static volatile long phoneOnlyUntil;
+
+    /**
+     * The car's player didn't start a station played from the phone (the car
+     * looked connected but probably wasn't). Play it on the phone player,
+     * and for 30 s don't hand the phone's buttons to the car.
+     */
+    static boolean playOnPhoneOnly(String name) {
+        PlaybackService p = current;
+        StationLibrary.Station s = stationNamed(name);
+        if (p == null || s == null) return false;
+        phoneOnlyUntil = android.os.SystemClock.elapsedRealtime() + 30000;
+        p.playStationNow(s);
+        return true;
+    }
+
+    /** When the phone player was last paused by losing the sound (0 = not). */
+    private volatile long focusLostAt;
+    private static final long FOCUS_LOST_CARRY_MS = 20000;
+
     /**
      * Android Auto has just connected. If the phone's own player is playing
      * (a "play" pressed a moment before the car registered), move that
      * station to the car's player, so Android Auto shows it playing instead
      * of just the station list, and there aren't two players.
      */
-    /** When the phone player was last paused by losing the sound (0 = not). */
-    private volatile long focusLostAt;
-    private static final long FOCUS_LOST_CARRY_MS = 20000;
 
     static void moveToCarIfPlaying() {
         PlaybackService p = current;

@@ -333,6 +333,7 @@ public class RadioLibraryService extends MediaLibraryService {
             car.player.setMediaItems(items, at, 0L);
             car.player.prepare();
             car.player.play();
+            car.checkCarStarts();
             return true;
         }
         if (idx == car.currentStationIndex() && car.player.getPlayWhenReady()
@@ -342,6 +343,7 @@ public class RadioLibraryService extends MediaLibraryService {
         }
         DiagLog.log("carUI fromPhone: play " + car.stations.get(idx).name);
         car.tuneTo(idx);
+        car.checkCarStarts();
         return true;
     }
 
@@ -349,6 +351,7 @@ public class RadioLibraryService extends MediaLibraryService {
     static boolean pauseFromPhone() {
         if (!carConnected()) return false;
         DiagLog.log("carUI fromPhone: pause");
+        instance.carStartHandler.removeCallbacks(instance.carStartCheck);
         instance.player.pause();
         return true;
     }
@@ -359,6 +362,7 @@ public class RadioLibraryService extends MediaLibraryService {
         DiagLog.log("carUI fromPhone: resume");
         instance.player.prepare();
         instance.player.play();
+        instance.checkCarStarts();
         return true;
     }
 
@@ -750,6 +754,29 @@ public class RadioLibraryService extends MediaLibraryService {
      * station to the phone's own player, so there's one player and the app's
      * screen matches what you hear.
      */
+    /**
+     * A play pressed on the phone went to this (the car's) player. If it
+     * still isn't playing 5 s later, the car is probably gone even though it
+     * still looked connected (20 Dec 16:35: Android Auto had disconnected,
+     * the app had just been restarted, and "play" did nothing). Play it on
+     * the phone instead, and keep the phone's buttons on the phone for 30 s
+     * so it doesn't bounce straight back here.
+     */
+    private final Handler carStartHandler = new Handler(Looper.getMainLooper());
+    private final Runnable carStartCheck = () -> {
+        if (player == null || player.isPlaying() || player.getPlaybackState() == Player.STATE_BUFFERING) return;
+        StationLibrary.Station s = currentStationAnywhere();
+        if (s == null || !PlaybackService.canTakeOverFromCarPlayer(s.name)) return;
+        DiagLog.log("carUI car player didn't start " + s.name + " (car gone?), playing it on the phone instead");
+        player.pause();
+        PlaybackService.playOnPhoneOnly(s.name);
+    };
+
+    private void checkCarStarts() {
+        carStartHandler.removeCallbacks(carStartCheck);
+        carStartHandler.postDelayed(carStartCheck, 5000);
+    }
+
     private final Handler phoneHandOffHandler = new Handler(Looper.getMainLooper());
     private final Runnable phoneHandOffCheck = () -> {
         if (player == null || !player.isPlaying() || carConnected()) return;
@@ -1380,6 +1407,10 @@ public class RadioLibraryService extends MediaLibraryService {
             // stop()) keeps the car on Now Playing, as in reconnectCurrentStation.
             @Override
             public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
+                // Paused on purpose (car or phone button): nothing to rescue.
+                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_USER_REQUEST) {
+                    carStartHandler.removeCallbacks(carStartCheck);
+                }
                 if (liveResume.onPlayWhenReadyChanged(playWhenReady)) jumpToLive();
             }
 
