@@ -373,6 +373,14 @@ public class PlaybackService extends Service {
             @Override
             public void onPlayWhenReadyChanged(boolean playWhenReady, int reason) {
                 DiagLog.log("playWhenReady=" + playWhenReady + " reason=" + reason);
+                // Paused because something else took the sound (Android Auto
+                // does this the moment it connects) - remember it briefly, so
+                // the car can carry on with this station. See moveToCarIfPlaying.
+                if (!playWhenReady && reason == Player.PLAY_WHEN_READY_CHANGE_REASON_AUDIO_FOCUS_LOSS) {
+                    focusLostAt = android.os.SystemClock.elapsedRealtime();
+                } else if (playWhenReady) {
+                    focusLostAt = 0;
+                }
                 if (liveResume.onPlayWhenReadyChanged(playWhenReady)) jumpToLive();
             }
 
@@ -1293,15 +1301,26 @@ public class PlaybackService extends Service {
      * station to the car's player, so Android Auto shows it playing instead
      * of just the station list, and there aren't two players.
      */
+    /** When the phone player was last paused by losing the sound (0 = not). */
+    private volatile long focusLostAt;
+    private static final long FOCUS_LOST_CARRY_MS = 20000;
+
     static void moveToCarIfPlaying() {
         PlaybackService p = current;
         if (p == null || p.playingTestStream) return;
         boolean playing = p.usingLegacyPlayer
                 ? (p.legacyPlayer != null && p.legacyPlayer.isPlaying())
                 : (p.player != null && p.player.getPlayWhenReady());
+        // Android Auto usually pauses the phone (takes the sound) a moment
+        // before the app can tell the car is connected. Playing until then
+        // still counts, as long as it was only seconds ago.
+        boolean justPausedByCar = !playing && p.focusLostAt > 0
+                && android.os.SystemClock.elapsedRealtime() - p.focusLostAt < FOCUS_LOST_CARRY_MS;
         StationLibrary.Station s = stationNamed(p.currentStationName);
-        if (!playing || s == null) return;
-        DiagLog.log("phone: car connected while playing " + s.name + ", moving it to the car");
+        if ((!playing && !justPausedByCar) || s == null) return;
+        p.focusLostAt = 0;
+        DiagLog.log("phone: car connected while playing " + s.name
+                + (justPausedByCar ? " (paused by the car connecting)" : "") + ", moving it to the car");
         p.playStationNow(s);
     }
 

@@ -168,6 +168,20 @@ public class RadioLibraryService extends MediaLibraryService {
         return connected;
     }
 
+    /**
+     * Android Auto has just opened the station list. Look a few times over
+     * the next few seconds for the car actually projecting, instead of only
+     * noticing when something else happens to ask - so a station the phone
+     * was playing moves to the car straight away (see moveToCarIfPlaying),
+     * without having to switch modes or pick the station again.
+     */
+    private static void watchForCarStarting() {
+        Handler h = new Handler(Looper.getMainLooper());
+        for (long ms : new long[] {500, 2500, 5000, 9000, 15000}) {
+            h.postDelayed(RadioLibraryService::carConnected, ms);
+        }
+    }
+
     private static long projectionCheckedAt;
     private static int projectionCached = -1;
 
@@ -1669,6 +1683,7 @@ public class RadioLibraryService extends MediaLibraryService {
                     @NonNull MediaSession.ControllerInfo browser,
                     @Nullable LibraryParams params) {
                 DiagLog.log("carUI onGetLibraryRoot: controller=" + browser.getPackageName());
+                if (ANDROID_AUTO.equals(browser.getPackageName())) watchForCarStarting();
                 MediaItem rootItem = new MediaItem.Builder()
                         .setMediaId(ROOT_ID)
                         .setMediaMetadata(new MediaMetadata.Builder()
