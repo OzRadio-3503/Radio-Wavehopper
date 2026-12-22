@@ -354,6 +354,18 @@ public final class StationLibrary {
     /** Layout 9 -> 10: talkSPORT 2 (DAB 11A) moved before BBC Radio 5 Sports Extra (12B). */
     private static final String LAYOUT9_TO_LAYOUT10 = "88.0=87.88";
 
+    /** Layout 10 -> 11: Retro Hit Radio moved up one, leaving room before it. */
+    private static final String LAYOUT10_TO_LAYOUT11 = "99.68=99.69";
+
+    /** New frequency for a layout-10 one, or null if that station didn't move. */
+    public static String layout11FreqFor(String layout10Freq) {
+        for (String pair : LAYOUT10_TO_LAYOUT11.split(",")) {
+            int eq = pair.indexOf('=');
+            if (pair.substring(0, eq).equals(layout10Freq)) return pair.substring(eq + 1);
+        }
+        return null;
+    }
+
     /** New frequency for a layout-9 one, or null if that station didn't move. */
     public static String layout10FreqFor(String layout9Freq) {
         for (String pair : LAYOUT9_TO_LAYOUT10.split(",")) {
@@ -720,7 +732,7 @@ public final class StationLibrary {
         stations.add(new Station(99.62, "The Breeze Auckland", "93.4 FM", "https://mediaworks.streamguys1.com/breeze-akl-high_icy"));
         stations.add(new Station(99.65, "The Sound Auckland", "93.8 FM", "https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8"));
         stations.add(new Station(99.67, "Coast Auckland", "98.2 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_07AAC.m3u8"));
-        stations.add(new Station(99.68, "Retro Hit Radio", "Internet only", "https://riphel02.radioca.st/stream"));
+        stations.add(new Station(99.69, "Retro Hit Radio", "Internet only", "https://riphel02.radioca.st/stream"));
         // ---- Pacific ----
         stations.add(new Station(99.7, "NC 1’ere", "89.0 FM", "https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3"));
         stations.add(new Station(99.8, "Gold FM Fiji", "100.2 FM", "https://icecast1.sere.plus/Gold"));

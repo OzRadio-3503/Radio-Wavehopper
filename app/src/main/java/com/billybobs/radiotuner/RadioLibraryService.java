@@ -578,8 +578,8 @@ public class RadioLibraryService extends MediaLibraryService {
     private void migrateSavedStation() {
         android.content.SharedPreferences prefs = getSharedPreferences(PREFS, MODE_PRIVATE);
         int layout = prefs.getInt(KEY_LAYOUT, 1);
-        if (layout >= 10) return;
-        android.content.SharedPreferences.Editor edit = prefs.edit().putInt(KEY_LAYOUT, 10);
+        if (layout >= 11) return;
+        android.content.SharedPreferences.Editor edit = prefs.edit().putInt(KEY_LAYOUT, 11);
         String id = prefs.getString(KEY_LAST_STATION, null);
         if (id != null && id.startsWith("station_")) {
             String freq = id.substring("station_".length());
@@ -615,7 +615,11 @@ public class RadioLibraryService extends MediaLibraryService {
                 String moved = StationLibrary.layout9FreqFor(freq);
                 if (moved != null) freq = moved;
             }
-            String moved = StationLibrary.layout10FreqFor(freq);
+            if (layout < 10) {
+                String moved = StationLibrary.layout10FreqFor(freq);
+                if (moved != null) freq = moved;
+            }
+            String moved = StationLibrary.layout11FreqFor(freq);
             if (moved != null) freq = moved;
             edit.putString(KEY_LAST_STATION, "station_" + freq);
         }

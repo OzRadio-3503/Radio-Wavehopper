@@ -177,7 +177,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  99.62 MHz - The Breeze Auckland [93.4 FM · NZ] (https://mediaworks.streamguys1.com/breeze-akl-high_icy)
  99.65 MHz - The Sound Auckland [93.8 FM · NZ] (https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8) [HLS]
  99.67 MHz - Coast Auckland [98.2 FM · NZ] (https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_07AAC.m3u8)
- 99.68 MHz - Retro Hit Radio [Internet only · NZ] (https://riphel02.radioca.st/stream)
+ 99.69 MHz - Retro Hit Radio [Internet only · NZ] (https://riphel02.radioca.st/stream)
 
 --- PACIFIC ---
  99.70 MHz - NC 1’ere [89.0 FM · NC] (https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3)
