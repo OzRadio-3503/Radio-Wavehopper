@@ -69,6 +69,10 @@ final class BroadcasterNowPlaying {
      */
     private static final String[][] IHEART = {
             {"nzme_209", "9000"},
+            // Radio Hauraki (NZME_04): its stream sends titles only some of the
+            // time; iheart.com/live/radio-hauraki-6191. Only used until the
+            // stream sends one itself (streamHasTitles).
+            {"nzme_04", "6191"},
     };
 
     static String iheartFor(String url) {
@@ -108,6 +112,7 @@ final class BroadcasterNowPlaying {
         }
         final String service = bbcServiceFor(url);
         final String iheart = service == null ? iheartFor(url) : null;
+        if (iheart != null && streamHasTitles.contains(url)) return;
         if (service == null && iheart == null) {
             // HLS and StreamTheWorld/Triton servers have no status page to read.
             String low = url.toLowerCase(java.util.Locale.ROOT);
