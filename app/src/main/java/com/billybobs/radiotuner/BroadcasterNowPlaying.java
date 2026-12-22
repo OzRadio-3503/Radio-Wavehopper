@@ -62,6 +62,32 @@ final class BroadcasterNowPlaying {
         if (url != null && bbcServiceFor(url) == null) streamHasTitles.add(url);
     }
 
+    /**
+     * Triton streams that send no titles, but whose station is on iHeartRadio,
+     * which publishes the song: stream address part -> iHeart live station id.
+     * Hutt Radio (NZME_209): iheart.com/live/hutt-radio-9000 (23 Dec 2026).
+     */
+    private static final String[][] IHEART = {
+            {"nzme_209", "9000"},
+    };
+
+    static String iheartFor(String url) {
+        if (url == null) return null;
+        String low = url.toLowerCase(java.util.Locale.ROOT);
+        for (String[] f : IHEART) if (low.contains(f[0])) return f[1];
+        return null;
+    }
+
+    /** The song iHeartRadio says is on now, or null (none, or it has finished: talk, news). */
+    private static String[] iheartNow(String id) throws Exception {
+        org.json.JSONObject j = new org.json.JSONObject(
+                get("https://api.iheart.com/api/v3/live-meta/stream/" + id + "/currentTrackMeta"));
+        String a = j.optString("artist", "").trim(), t = j.optString("title", "").trim();
+        long end = j.optLong("endTime", 0);
+        if (t.isEmpty() || (end > 0 && System.currentTimeMillis() > end + 60_000L)) return null;
+        return new String[]{a, t};
+    }
+
     static String bbcServiceFor(String url) {
         if (url == null) return null;
         Matcher m = BBC.matcher(url);
@@ -81,7 +107,8 @@ final class BroadcasterNowPlaying {
             return;
         }
         final String service = bbcServiceFor(url);
-        if (service == null) {
+        final String iheart = service == null ? iheartFor(url) : null;
+        if (service == null && iheart == null) {
             // HLS and StreamTheWorld/Triton servers have no status page to read.
             String low = url.toLowerCase(java.util.Locale.ROOT);
             if (low.contains(".m3u8") || low.contains("streamtheworld.com")) return;
@@ -97,9 +124,9 @@ final class BroadcasterNowPlaying {
         new Thread(() -> {
           try {
             String[] song = null;
-            String what = service != null ? service : hostOf(url);
+            String what = service != null ? service : iheart != null ? "iheart " + iheart : hostOf(url);
             try {
-                song = service != null ? bbcNow(service) : statusPageNow(url, name);
+                song = service != null ? bbcNow(service) : iheart != null ? iheartNow(iheart) : statusPageNow(url, name);
             } catch (Exception e) {
                 if (!what.equals(loggedFailureFor)) {   // log once per station, not every 30 s
                     loggedFailureFor = what;
