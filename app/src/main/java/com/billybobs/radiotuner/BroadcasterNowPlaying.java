@@ -109,6 +109,8 @@ final class BroadcasterNowPlaying {
             // Valley FM Canberra (Triton 1VFM / 1VFMAAC): feed lists our stream;
             // empty during Mike in the Morning (no song log), 23 Dec 2026.
             {"livestream-redirect/1vfm", "https://www.valleyfm.com/wp-json/metaradio/v1/stationnow/?station=1"},
+            // Alive 90.5 (Triton 2CCR): checked with songs, 23 Dec 2026.
+            {"livestream-redirect/2ccr", "https://www.alive905.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
     };
 
     static String metaradioFor(String url) {
