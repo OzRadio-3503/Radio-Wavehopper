@@ -92,6 +92,43 @@ final class BroadcasterNowPlaying {
         return new String[]{a, t};
     }
 
+    /**
+     * Community stations whose website runs the CBAA "metaradio" WordPress
+     * plugin (Radio Relativity theme): its stationnow feed lists the song on
+     * air first in "recent", with start time and length. Stream address part
+     * -> feed. City Park Radio (Triton 7LTN), found 23 Dec 2026.
+     */
+    private static final String[][] METARADIO = {
+            {"7ltnaac", "https://www.cityparkradio.com/wp-json/metaradio/v1/stationnow/?station=1"},
+    };
+
+    static String metaradioFor(String url) {
+        if (url == null) return null;
+        String low = url.toLowerCase(java.util.Locale.ROOT);
+        for (String[] f : METARADIO) if (low.contains(f[0])) return f[1];
+        return null;
+    }
+
+    /** The song on air from a metaradio feed, or null (none, or it should have ended: talk, a show). */
+    private static String[] metaradioNow(String feed) throws Exception {
+        org.json.JSONObject j = new org.json.JSONObject(get(feed + "&_c=" + (System.currentTimeMillis() / 30_000L),
+                "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
+        org.json.JSONArray recent = j.optJSONArray("recent");
+        org.json.JSONObject now = recent == null ? null : recent.optJSONObject(0);
+        if (now == null) return null;
+        String a = now.optString("artist", "").trim(), t = now.optString("title", "").trim();
+        if (t.isEmpty()) return null;
+        // "time" is the station's local time (Australian), "duration" seconds.
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("Australia/Hobart"));
+            long start = f.parse(now.optString("time", "")).getTime();
+            long len = Math.max(60, now.optLong("duration", 0)) * 1000L;
+            if (System.currentTimeMillis() > start + len + 120_000L) return null;
+        } catch (Exception ignored) { /* no usable time: show it anyway */ }
+        return new String[]{a, t};
+    }
+
     static String bbcServiceFor(String url) {
         if (url == null) return null;
         Matcher m = BBC.matcher(url);
@@ -112,8 +149,9 @@ final class BroadcasterNowPlaying {
         }
         final String service = bbcServiceFor(url);
         final String iheart = service == null ? iheartFor(url) : null;
-        if (iheart != null && streamHasTitles.contains(url)) return;
-        if (service == null && iheart == null) {
+        final String metaradio = service == null && iheart == null ? metaradioFor(url) : null;
+        if ((iheart != null || metaradio != null) && streamHasTitles.contains(url)) return;
+        if (service == null && iheart == null && metaradio == null) {
             // HLS and StreamTheWorld/Triton servers have no status page to read.
             String low = url.toLowerCase(java.util.Locale.ROOT);
             if (low.contains(".m3u8") || low.contains("streamtheworld.com")) return;
@@ -129,9 +167,11 @@ final class BroadcasterNowPlaying {
         new Thread(() -> {
           try {
             String[] song = null;
-            String what = service != null ? service : iheart != null ? "iheart " + iheart : hostOf(url);
+            String what = service != null ? service : iheart != null ? "iheart " + iheart
+                    : metaradio != null ? "metaradio " + hostOf(metaradio) : hostOf(url);
             try {
-                song = service != null ? bbcNow(service) : iheart != null ? iheartNow(iheart) : statusPageNow(url, name);
+                song = service != null ? bbcNow(service) : iheart != null ? iheartNow(iheart)
+                        : metaradio != null ? metaradioNow(metaradio) : statusPageNow(url, name);
             } catch (Exception e) {
                 if (!what.equals(loggedFailureFor)) {   // log once per station, not every 30 s
                     loggedFailureFor = what;
@@ -303,12 +343,14 @@ final class BroadcasterNowPlaying {
         }
     }
 
-    private static String get(String url) throws Exception {
+    private static String get(String url) throws Exception { return get(url, "RadioWavehopper"); }
+
+    private static String get(String url, String userAgent) throws Exception {
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
         try {
             c.setConnectTimeout(TIMEOUT_MS);
             c.setReadTimeout(TIMEOUT_MS);
-            c.setRequestProperty("User-Agent", "RadioWavehopper");
+            c.setRequestProperty("User-Agent", userAgent);
             c.setRequestProperty("Accept", "application/json");
             int code = c.getResponseCode();
             if (code != 200) throw new java.io.IOException("HTTP " + code);
