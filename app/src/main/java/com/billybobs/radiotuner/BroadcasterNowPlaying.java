@@ -132,6 +132,32 @@ final class BroadcasterNowPlaying {
             {"livestream-redirect/ellenbrook_rad", "https://885fm.com.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
     };
 
+    /**
+     * Stations whose own website has a simple now-playing feed
+     * ({"artist":..,"title":..}): stream address part -> feed. Coast FM 96.3
+     * Gosford (Triton 2CCC): coastfm.org.au, its "Coast-FM 2CCC" between
+     * songs is the station name, not a song (23 Dec 2026).
+     */
+    private static final String[][] SITE_NOW = {
+            {"livestream-redirect/2ccc", "https://coastfm.org.au/wp-json/coastfm/v1/nowplaying"},
+    };
+
+    static String siteNowFor(String url) {
+        if (url == null) return null;
+        String low = url.toLowerCase(java.util.Locale.ROOT);
+        for (String[] f : SITE_NOW) if (low.contains(f[0])) return f[1];
+        return null;
+    }
+
+    /** The song from a station website's own feed, or null (none, or just the station name). */
+    private static String[] siteNow(String feed) throws Exception {
+        org.json.JSONObject j = new org.json.JSONObject(get(feed + "?_c=" + (System.currentTimeMillis() / 30_000L),
+                "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
+        String a = j.optString("artist", "").trim(), t = j.optString("title", "").trim();
+        if (a.isEmpty() || t.isEmpty()) return null;
+        return new String[]{a, t};
+    }
+
     static String metaradioFor(String url) {
         if (url == null) return null;
         String low = url.toLowerCase(java.util.Locale.ROOT);
@@ -189,8 +215,9 @@ final class BroadcasterNowPlaying {
         final String service = bbcServiceFor(url);
         final String iheart = service == null ? iheartFor(url) : null;
         final String metaradio = service == null && iheart == null ? metaradioFor(url) : null;
-        if ((iheart != null || metaradio != null) && streamHasTitles.contains(url)) return;
-        if (service == null && iheart == null && metaradio == null) {
+        final String site = service == null && iheart == null && metaradio == null ? siteNowFor(url) : null;
+        if ((iheart != null || metaradio != null || site != null) && streamHasTitles.contains(url)) return;
+        if (service == null && iheart == null && metaradio == null && site == null) {
             // HLS and StreamTheWorld/Triton servers have no status page to read.
             String low = url.toLowerCase(java.util.Locale.ROOT);
             if (low.contains(".m3u8") || low.contains("streamtheworld.com")) return;
@@ -207,10 +234,12 @@ final class BroadcasterNowPlaying {
           try {
             String[] song = null;
             String what = service != null ? service : iheart != null ? "iheart " + iheart
-                    : metaradio != null ? "metaradio " + hostOf(metaradio) : hostOf(url);
+                    : metaradio != null ? "metaradio " + hostOf(metaradio)
+                    : site != null ? "site " + hostOf(site) : hostOf(url);
             try {
                 song = service != null ? bbcNow(service) : iheart != null ? iheartNow(iheart)
-                        : metaradio != null ? metaradioNow(metaradio) : statusPageNow(url, name);
+                        : metaradio != null ? metaradioNow(metaradio)
+                        : site != null ? siteNow(site) : statusPageNow(url, name);
             } catch (Exception e) {
                 if (!what.equals(loggedFailureFor)) {   // log once per station, not every 30 s
                     loggedFailureFor = what;
