@@ -57,21 +57,41 @@ final class BroadcasterNowPlaying {
     void kick() { handler.removeCallbacks(tick); handler.postDelayed(tick, 2000); }
 
     /**
-     * Stations whose own stream titles are ignored, so only the lookup here
-     * (iHeart) shows the song. Braidwood FM 2BRW sends show names ("Martins
-     * Morning Mix") instead of songs; Matt asked for iHeart only (23 Dec 2026).
+     * Stations where the lookup here (iHeart / website) comes first and the
+     * stream's own text is only the backup: shown when the lookup has no song
+     * (talk, ads) or fails. For streams that send show names or only some
+     * songs. Matt asked for this (23 Dec 2026).
      */
-    private static final String[] IGNORE_STREAM_TITLES = {
-            "ba864be6-11d1-4e13-aa74-f8e8781f64f6",   // 2BRW Braidwood (Radiomast)
+    private static final String[] LOOKUP_FIRST = {
+            "ba864be6-11d1-4e13-aa74-f8e8781f64f6",   // 2BRW Braidwood (Radiomast): sends show names
+            "territoryfm.com:8443/territoryfm",       // Territory FM: sends songs only some of the time
     };
 
-    /** True if the playing station's own stream titles should be ignored (see IGNORE_STREAM_TITLES). */
-    boolean streamTitlesIgnored() {
-        String url = source.url();
+    static boolean lookupFirst(String url) {
         if (url == null) return false;
         String low = url.toLowerCase(java.util.Locale.ROOT);
-        for (String k : IGNORE_STREAM_TITLES) if (low.contains(k)) return true;
+        for (String k : LOOKUP_FIRST) if (low.contains(k)) return true;
         return false;
+    }
+
+    // Lookup-first stations: when the lookup last had a song, and the stream's last text.
+    private volatile String lookupUrl;
+    private volatile long lookupSongAt;
+    private volatile String streamUrl;
+    private volatile String[] streamText;
+
+    /**
+     * A song (or other text) from the stream itself. Returns true if the
+     * player should show it now. For a lookup-first station it is kept as the
+     * backup and only shown while the lookup has nothing.
+     */
+    boolean streamSong(String artist, String title) {
+        String url = source.url();
+        if (!lookupFirst(url)) { noteStreamTitle(); return true; }
+        streamUrl = url;
+        streamText = new String[]{artist, title};
+        boolean lookupHasSong = url.equals(lookupUrl) && System.currentTimeMillis() - lookupSongAt < POLL_MS * 2 + 5000;
+        return !lookupHasSong;
     }
 
     /** The stream sent a title itself: no need to poll anything for this station. */
@@ -106,8 +126,8 @@ final class BroadcasterNowPlaying {
             {"livestream-redirect/5kix", "9595"},          // 5KIX Kangaroo Island
             {"livestream-redirect/997bridgefm", "9042"},   // 99.7 Bridge FM
             {"livestream-redirect/4csb", "11421"},         // Crow FM
-            // Braidwood FM 2BRW (Radiomast): its stream sends show names, so its
-            // stream titles are ignored (IGNORE_STREAM_TITLES): iHeart only.
+            // Braidwood FM 2BRW (Radiomast): its stream sends show names, so
+            // iHeart comes first and the stream is only the backup (LOOKUP_FIRST).
             {"ba864be6-11d1-4e13-aa74-f8e8781f64f6", "9787"},
             // On iHeart but nothing on air when checked (talk at breakfast):
             {"livestream-redirect/2yas", "9783"},          // Yass FM
@@ -120,6 +140,7 @@ final class BroadcasterNowPlaying {
             // songs; iHeart has them. "3nraac", not "3nr" (Sunbury is 3NRG).
             {"livestream-redirect/3nraac", "6328"},
             // Website feeds that log no songs (23 Dec 2026), on iHeart instead:
+            {"territoryfm.com:8443/territoryfm", "6326"},  // Territory FM (territory-fm-6326), LOOKUP_FIRST
             {"livestream-redirect/3mdr", "9522"},          // 3MDR (3mdr-9522)
             {"livestream-redirect/2blu", "9364"},          // 2BLU (radio-blue-mountains-9364)
             {"livestream-redirect/3mgb", "9107"},          // 3MGB (3mgb-9107)
@@ -319,11 +340,25 @@ final class BroadcasterNowPlaying {
                             + (e.getMessage() == null ? "" : " " + e.getMessage()));
                 }
             }
-            if (song == null) return;
+            if (song == null) {
+                // Lookup-first station with nothing from the lookup: back to the stream's own text.
+                if (lookupFirst(url)) handler.post(() -> {
+                    if (url.equals(lookupUrl)) lookupSongAt = 0;
+                    String[] st = streamText;
+                    String now = source.url();
+                    if (st != null && url.equals(streamUrl) && now != null && now.equals(url) && source.playing())
+                        sink.song(st[0], st[1]);
+                });
+                return;
+            }
             final String[] s = song;
             handler.post(() -> {
                 String now = source.url();
-                if (now != null && now.equals(url) && source.playing()) sink.song(s[0], s[1]);
+                if (now != null && now.equals(url) && source.playing()) {
+                    lookupUrl = url;
+                    lookupSongAt = System.currentTimeMillis();
+                    sink.song(s[0], s[1]);
+                }
             });
           } finally {
             inFlight.remove(url);

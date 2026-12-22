@@ -346,8 +346,6 @@ public class PlaybackService extends Service {
             // screen, the notification and the lock screen.
             @Override
             public void onMetadata(@NonNull com.google.android.exoplayer2.metadata.Metadata metadata) {
-                // Some stations send show names, not songs: iHeart only (2BRW).
-                if (broadcasterNowPlaying != null && broadcasterNowPlaying.streamTitlesIgnored()) return;
                 // Tidied by SongText: web codes like "&amp;", repeats, programme
                 // codes, automation messages and the station's own name.
                 String name = currentStationName;
@@ -366,7 +364,8 @@ public class PlaybackService extends Service {
                 }
                 if (song == null && tagTitle != null) song = SongText.fromTags(tagArtist, tagTitle, name);
                 if (song != null) {
-                    if (broadcasterNowPlaying != null) broadcasterNowPlaying.noteStreamTitle();
+                    // Lookup-first stations keep it as a backup (see BroadcasterNowPlaying.streamSong).
+                    if (broadcasterNowPlaying != null && !broadcasterNowPlaying.streamSong(song[0], song[1])) return;
                     streamTitleChanged(song[0], song[1]);
                 }
             }
