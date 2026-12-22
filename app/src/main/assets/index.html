@@ -896,28 +896,52 @@
   (function rekeySavedEdits(){
     const byKey = {}, byName = {};
     stations.forEach(st => { byKey[st._key] = st; if (!(st._orig in byName)) byName[st._orig] = st; });
-    const keys = new Set(userData.hidden.concat(Object.keys(userData.edited)));
-    keys.forEach(k => {
-      const expected = userData.names[k] || LEGACY_KEY_NAMES[k] || (byKey[k] ? byKey[k]._orig : '');
-      if (expected && byKey[k] && byKey[k]._orig === expected) {
-        if (userData.names[k] !== expected) { userData.names[k] = expected; userDataChanged = true; }
-        return;                                    // still the same station
-      }
-      const hadHidden = userData.hidden.includes(k), hadEdit = userData.edited[k];
-      userData.hidden = userData.hidden.filter(x => x !== k);
-      delete userData.edited[k]; delete userData.names[k];
+    const normUrl = u => String(u || '').trim().toLowerCase().replace(/^https?:\/\//, '').replace(/\/+$/, '');
+    // Repair (1.4.8): 1.4.7 swapped The Fresh Mix onto Powerzone's old key,
+    // and the old one-at-a-time rekeying below could leave Powerzone's edit
+    // on The Fresh Mix (two "Powerzone"s, no Fresh Mix). An edit that sets
+    // exactly another built-in's own name and link belongs to that station.
+    Object.keys(userData.edited).forEach(k => {
+      const e = userData.edited[k], here = byKey[k];
+      if (!e || !here || !e.name || e.name === here._orig) return;
+      const b = byName[e.name];
+      if (!b || b === here || normUrl(e.url) !== normUrl(b.url)) return;
+      delete userData.edited[k];
+      if (!userData.hidden.includes(k)) delete userData.names[k];
+      if (!userData.edited[b._key]) { userData.edited[b._key] = e; userData.names[b._key] = b._orig; }
       userDataChanged = true;
-      const t = expected ? byName[expected] : null;
-      if (!t) return;                              // that station is gone: drop the entry
-      if (hadHidden && !userData.hidden.includes(t._key)) userData.hidden.push(t._key);
-      if (hadEdit && !userData.edited[t._key]) {
-        userData.edited[t._key] = hadEdit;
-        if (typeof hadEdit.freq === 'number' && Math.abs(hadEdit.freq - t.freq) < 1e-6) delete hadEdit.freq;
-        // Moved within the old Internet only block: it's in a new category now, so back to its own spot.
-        if (typeof hadEdit.freq === 'number' && hadEdit.freq >= 101.3 - 1e-9 && t.freq < 101.3) delete hadEdit.freq;
-      }
-      userData.names[t._key] = expected;
     });
+    // Work out where every saved entry belongs first, then put them all back,
+    // so stations that swap keys (99.16 / 99.17 in 1.4.7) can't take each
+    // other's edits. Entries that are still on their own station go first.
+    const keys = [...new Set(userData.hidden.concat(Object.keys(userData.edited)))];
+    const entries = keys.map(k => {
+      const expected = userData.names[k] || LEGACY_KEY_NAMES[k] || (byKey[k] ? byKey[k]._orig : '');
+      const stays = !!(expected && byKey[k] && byKey[k]._orig === expected);
+      return { k, expected, stays, hidden: userData.hidden.includes(k), edit: userData.edited[k] };
+    });
+    if (entries.some(en => !en.stays || userData.names[en.k] !== en.expected)) {
+      const hidden = [], edited = {}, names = {};
+      Object.keys(userData.names).forEach(k => { if (!keys.includes(k)) names[k] = userData.names[k]; });
+      entries.sort((a, b) => (b.stays ? 1 : 0) - (a.stays ? 1 : 0)).forEach(en => {
+        const t = en.stays ? byKey[en.k] : (en.expected ? byName[en.expected] : null);
+        if (!t) return;                            // that station is gone: drop the entry
+        const tk = t._key;
+        if (en.hidden && !hidden.includes(tk)) hidden.push(tk);
+        if (en.edit && !edited[tk]) {
+          const e = en.edit;
+          if (!en.stays) {
+            if (typeof e.freq === 'number' && Math.abs(e.freq - t.freq) < 1e-6) delete e.freq;
+            // Moved within the old Internet only block: it's in a new category now, so back to its own spot.
+            if (typeof e.freq === 'number' && e.freq >= 101.3 - 1e-9 && t.freq < 101.3) delete e.freq;
+          }
+          edited[tk] = e;
+        }
+        if (hidden.includes(tk) || edited[tk]) names[tk] = en.expected;
+      });
+      userData.hidden = hidden; userData.edited = edited; userData.names = names;
+      userDataChanged = true;
+    }
   })();
   if (userData.hidden.length || Object.keys(userData.edited).length) {
     const hid = new Set(userData.hidden);
