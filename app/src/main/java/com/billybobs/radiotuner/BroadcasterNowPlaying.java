@@ -118,6 +118,16 @@ final class BroadcasterNowPlaying {
             {"livestream-redirect/3mdr", "https://3mdr.com/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/3pvr", "https://www.pvfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/3ser", "https://www.caseyradio.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/3mgb", "https://www.3mgb.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/4nsa", "https://www.noosafm.org/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/6ccr", "https://www.radiofremantle.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/5pba", "https://www.pbafm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/6nr", "https://www.curtinfm.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            // Inner FM: "3nraac", not "3nr" (Sunbury Radio is 3NRG).
+            {"livestream-redirect/3nraac", "https://www.innerfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            // VCA 88.5 Ellenbrook: its feed lists another Triton mount
+            // (HSANTEST_ICE02), same station, so match on ours.
+            {"livestream-redirect/ellenbrook_rad", "https://885fm.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
     };
 
     static String metaradioFor(String url) {
