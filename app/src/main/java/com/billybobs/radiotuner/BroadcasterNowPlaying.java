@@ -103,6 +103,9 @@ final class BroadcasterNowPlaying {
             // Huon & Kingston FM (rcast.net 72445): same plugin; empty during
             // syndicated shows (Good Morning Country), so the logo stays then.
             {"rcast.net/72445", "https://www.huonfm.com/wp-json/metaradio/v1/stationnow/?station=1"},
+            // Radio Blue Mountains 2BLU (Triton 2BLU / 2BLUAAC): checked with
+            // Breakfast with Patrick Leonard on air, songs logged.
+            {"livestream-redirect/2blu", "https://www.rbm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
     };
 
     static String metaradioFor(String url) {
