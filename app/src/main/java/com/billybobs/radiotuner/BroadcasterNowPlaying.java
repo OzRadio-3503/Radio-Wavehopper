@@ -107,13 +107,38 @@ final class BroadcasterNowPlaying {
         return null;
     }
 
-    /** The song iHeartRadio says is on now, or null (none, or it has finished: talk, news). */
+    /**
+     * The song iHeartRadio says is on now, or null (none, or it has finished:
+     * talk, news). Some stations (94.1FM Gold Coast, Great Lakes FM, Sunbury)
+     * never fill currentTrackMeta (HTTP 204) but do log each song in
+     * trackHistory, which is what the iHeart app itself shows, so that is
+     * the fallback (23 Dec 2026).
+     */
     private static String[] iheartNow(String id) throws Exception {
-        org.json.JSONObject j = new org.json.JSONObject(
-                get("https://api.iheart.com/api/v3/live-meta/stream/" + id + "/currentTrackMeta"));
+        String base = "https://api.iheart.com/api/v3/live-meta/stream/" + id + "/";
+        String body = null;
+        try {
+            body = get(base + "currentTrackMeta");
+        } catch (java.io.IOException e) {
+            String m = e.getMessage();
+            if (m == null || !m.contains("204")) throw e;   // 204 = nothing there: try the history
+        }
+        if (body != null && !body.trim().isEmpty()) {
+            org.json.JSONObject j = new org.json.JSONObject(body);
+            String[] song = iheartSong(j, 60_000L);
+            if (song != null || !j.optString("title", "").trim().isEmpty()) return song;
+        }
+        org.json.JSONArray data = new org.json.JSONObject(get(base + "trackHistory?limit=1")).optJSONArray("data");
+        return data == null ? null : iheartSong(data.optJSONObject(0), 120_000L);
+    }
+
+    /** Artist and title of one iHeart track entry, or null if it is empty or ended more than graceMs ago. */
+    private static String[] iheartSong(org.json.JSONObject j, long graceMs) {
+        if (j == null) return null;
         String a = j.optString("artist", "").trim(), t = j.optString("title", "").trim();
         long end = j.optLong("endTime", 0);
-        if (t.isEmpty() || (end > 0 && System.currentTimeMillis() > end + 60_000L)) return null;
+        if (end > 0 && end < 100_000_000_000L) end *= 1000L;   // trackHistory gives seconds, currentTrackMeta ms
+        if (t.isEmpty() || (end > 0 && System.currentTimeMillis() > end + graceMs)) return null;
         return new String[]{a, t};
     }
 
