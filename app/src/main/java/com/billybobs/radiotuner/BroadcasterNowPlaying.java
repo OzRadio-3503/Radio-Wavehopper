@@ -78,6 +78,9 @@ final class BroadcasterNowPlaying {
             // (nothing) when added at breakfast, 23 Dec 2026, so not yet seen
             // with a song.
             {"livestream-redirect/2gla", "9616"},
+            // 2EAR 107.5 Moruya (Triton 2EAR): no website feed; iheart.com/live/
+            // 2ear-11249, checked with The Flaming Lips on air, 23 Dec 2026.
+            {"livestream-redirect/2ear", "11249"},
     };
 
     static String iheartFor(String url) {
