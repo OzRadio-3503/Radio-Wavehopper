@@ -100,6 +100,9 @@ final class BroadcasterNowPlaying {
      */
     private static final String[][] METARADIO = {
             {"7ltnaac", "https://www.cityparkradio.com/wp-json/metaradio/v1/stationnow/?station=1"},
+            // Huon & Kingston FM (rcast.net 72445): same plugin; empty during
+            // syndicated shows (Good Morning Country), so the logo stays then.
+            {"rcast.net/72445", "https://www.huonfm.com/wp-json/metaradio/v1/stationnow/?station=1"},
     };
 
     static String metaradioFor(String url) {
@@ -113,8 +116,11 @@ final class BroadcasterNowPlaying {
     private static String[] metaradioNow(String feed) throws Exception {
         org.json.JSONObject j = new org.json.JSONObject(get(feed + "&_c=" + (System.currentTimeMillis() / 30_000L),
                 "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
+        // "now" is the song on air (null between songs or in a show with no
+        // song log); older copies of the plugin only have "recent", newest first.
+        org.json.JSONObject now = j.optJSONObject("now");
         org.json.JSONArray recent = j.optJSONArray("recent");
-        org.json.JSONObject now = recent == null ? null : recent.optJSONObject(0);
+        if (now == null && !j.has("now") && recent != null) now = recent.optJSONObject(0);
         if (now == null) return null;
         String a = now.optString("artist", "").trim(), t = now.optString("title", "").trim();
         if (t.isEmpty()) return null;
