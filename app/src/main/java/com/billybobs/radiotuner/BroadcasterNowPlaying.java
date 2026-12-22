@@ -106,6 +106,9 @@ final class BroadcasterNowPlaying {
             // Radio Blue Mountains 2BLU (Triton 2BLU / 2BLUAAC): checked with
             // Breakfast with Patrick Leonard on air, songs logged.
             {"livestream-redirect/2blu", "https://www.rbm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            // Valley FM Canberra (Triton 1VFM / 1VFMAAC): feed lists our stream;
+            // empty during Mike in the Morning (no song log), 23 Dec 2026.
+            {"livestream-redirect/1vfm", "https://www.valleyfm.com/wp-json/metaradio/v1/stationnow/?station=1"},
     };
 
     static String metaradioFor(String url) {
