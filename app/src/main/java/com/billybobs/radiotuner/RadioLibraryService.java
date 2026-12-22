@@ -1554,6 +1554,8 @@ public class RadioLibraryService extends MediaLibraryService {
 
             @Override
             public void onMetadata(@NonNull androidx.media3.common.Metadata metadata) {
+                // Some stations send show names, not songs: iHeart only (2BRW).
+                if (broadcasterNowPlaying != null && broadcasterNowPlaying.streamTitlesIgnored()) return;
                 // Tidied by SongText: web codes like "&amp;", repeats, programme
                 // codes, automation messages and the station's own name.
                 String name = (currentStationAnywhere() != null ? currentStationAnywhere().name : "");

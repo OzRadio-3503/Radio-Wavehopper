@@ -56,6 +56,24 @@ final class BroadcasterNowPlaying {
     /** A new station: look now instead of waiting for the next poll. */
     void kick() { handler.removeCallbacks(tick); handler.postDelayed(tick, 2000); }
 
+    /**
+     * Stations whose own stream titles are ignored, so only the lookup here
+     * (iHeart) shows the song. Braidwood FM 2BRW sends show names ("Martins
+     * Morning Mix") instead of songs; Matt asked for iHeart only (23 Dec 2026).
+     */
+    private static final String[] IGNORE_STREAM_TITLES = {
+            "ba864be6-11d1-4e13-aa74-f8e8781f64f6",   // 2BRW Braidwood (Radiomast)
+    };
+
+    /** True if the playing station's own stream titles should be ignored (see IGNORE_STREAM_TITLES). */
+    boolean streamTitlesIgnored() {
+        String url = source.url();
+        if (url == null) return false;
+        String low = url.toLowerCase(java.util.Locale.ROOT);
+        for (String k : IGNORE_STREAM_TITLES) if (low.contains(k)) return true;
+        return false;
+    }
+
     /** The stream sent a title itself: no need to poll anything for this station. */
     void noteStreamTitle() {
         String url = source.url();
@@ -88,8 +106,8 @@ final class BroadcasterNowPlaying {
             {"livestream-redirect/5kix", "9595"},          // 5KIX Kangaroo Island
             {"livestream-redirect/997bridgefm", "9042"},   // 99.7 Bridge FM
             {"livestream-redirect/4csb", "11421"},         // Crow FM
-            // Braidwood FM 2BRW (Radiomast): its stream sends show names, which
-            // stop this lookup while they come (streamHasTitles).
+            // Braidwood FM 2BRW (Radiomast): its stream sends show names, so its
+            // stream titles are ignored (IGNORE_STREAM_TITLES): iHeart only.
             {"ba864be6-11d1-4e13-aa74-f8e8781f64f6", "9787"},
             // On iHeart but nothing on air when checked (talk at breakfast):
             {"livestream-redirect/2yas", "9783"},          // Yass FM
