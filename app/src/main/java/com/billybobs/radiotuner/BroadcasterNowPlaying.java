@@ -111,6 +111,13 @@ final class BroadcasterNowPlaying {
             {"livestream-redirect/1vfm", "https://www.valleyfm.com/wp-json/metaradio/v1/stationnow/?station=1"},
             // Alive 90.5 (Triton 2CCR): checked with songs, 23 Dec 2026.
             {"livestream-redirect/2ccr", "https://www.alive905.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            // Found 23 Dec 2026 by trying the feed on each Triton community
+            // station's website; each feed lists the same stream as the app.
+            {"livestream-redirect/2rrr", "https://www.2rrr.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/highland_fm", "https://www.highlandfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/3mdr", "https://3mdr.com/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/3pvr", "https://www.pvfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/3ser", "https://www.caseyradio.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
     };
 
     static String metaradioFor(String url) {
