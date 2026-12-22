@@ -81,6 +81,23 @@ final class BroadcasterNowPlaying {
             // 2EAR 107.5 Moruya (Triton 2EAR): no website feed; iheart.com/live/
             // 2ear-11249, checked with The Flaming Lips on air, 23 Dec 2026.
             {"livestream-redirect/2ear", "11249"},
+            // Found by searching iheart.com for each station with no other
+            // source, 23 Dec 2026. Seen with a song then:
+            {"livestream-redirect/2sea_eden", "9048"},     // 2SEA Eden
+            {"livestream-redirect/2mia", "9931"},          // 2MIA Griffith
+            {"livestream-redirect/5kix", "9595"},          // 5KIX Kangaroo Island
+            {"livestream-redirect/997bridgefm", "9042"},   // 99.7 Bridge FM
+            {"livestream-redirect/4csb", "11421"},         // Crow FM
+            // Braidwood FM 2BRW (Radiomast): its stream sends show names, which
+            // stop this lookup while they come (streamHasTitles).
+            {"ba864be6-11d1-4e13-aa74-f8e8781f64f6", "9787"},
+            // On iHeart but nothing on air when checked (talk at breakfast):
+            {"livestream-redirect/2yas", "9783"},          // Yass FM
+            {"livestream-redirect/3nrg", "11766"},         // Sunbury Radio
+            {"livestream-redirect/941fm", "9044"},         // 94.1FM Gold Coast
+            {"livestream-redirect/4cbl", "6325"},          // Radio Logan 101FM
+            {"livestream-redirect/2bbb", "9932"},          // 2BBB Bellingen
+            {"kehh7k7co2yvv", "10770"},                    // Tasman FM
     };
 
     static String iheartFor(String url) {
