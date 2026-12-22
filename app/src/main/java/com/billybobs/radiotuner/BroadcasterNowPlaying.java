@@ -73,6 +73,11 @@ final class BroadcasterNowPlaying {
             // time; iheart.com/live/radio-hauraki-6191. Only used until the
             // stream sends one itself (streamHasTitles).
             {"nzme_04", "6191"},
+            // Great Lakes FM 101.5 Tuncurry (Triton 2GLA): no website feed (REST
+            // API locked); iheart.com/live/great-lakes-fm-9616. Answered 204
+            // (nothing) when added at breakfast, 23 Dec 2026, so not yet seen
+            // with a song.
+            {"livestream-redirect/2gla", "9616"},
     };
 
     static String iheartFor(String url) {
