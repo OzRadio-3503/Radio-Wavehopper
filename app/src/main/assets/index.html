@@ -992,6 +992,22 @@
   //  - the same for a built-in the listener moved that something now sits on;
   //  - presets that pointed at a moved station follow it.
   // Anything changed is saved back, so the page and Android Auto agree.
+  // How out of order a station would be on dial spot k (in hundredths) among
+  // the others in its block: 1000 for each station of another kind it ends up
+  // on the wrong side of (an Internet station before an FM one), 1 for each of
+  // its own kind (alphabetical or frequency order). When the gap where it
+  // belongs is full, this picks the spot that breaks the order least, instead
+  // of whichever is nearest (22 Dec 2026: Keep Laughing Forever Radio landed
+  // on 99.66, before Coast Auckland, because 99.67-99.68 had no gap).
+  // (Global: the station editor's script uses it too.)
+  window.slotOrderCost = function (k, key, others, h, orderKey, cmpKey){
+    let cost = 0;
+    for (const o of others) {
+      const ok = orderKey(o), after = cmpKey(ok, key) > 0, ko = h(o.freq);
+      if ((after && ko < k) || (!after && ko > k)) cost += ok[0] !== key[0] ? 1000 : 1;
+    }
+    return cost;
+  };
   (function mergeUserStations(){
     const h = f => Math.round(f * 100);
     const norm = u => String(u || '').trim().toLowerCase().replace(/#.*$/, '').replace(/^https?:\/\//, '').replace(/\/+$/, '');
@@ -1021,11 +1037,13 @@
       }
       const ideal = (prev + next) / 2;
       const used = new Set(placed.map(st => h(st.freq)));
-      let best = null, bestD = Infinity;
+      const others = inBlock.filter(st => st.freq > start + 1e-9);
+      let best = null, bestCost = Infinity, bestD = Infinity;
       for (let k = h(start) + 1; k < h(end); k++) {
         if (used.has(k)) continue;
+        const cost = slotOrderCost(k, key, others, h, orderKey, cmpKey);
         const d = Math.abs(k / 100 - ideal);
-        if (d < bestD - 1e-9) { bestD = d; best = k; }
+        if (cost < bestCost || (cost === bestCost && d < bestD - 1e-9)) { bestCost = cost; bestD = d; best = k; }
       }
       return best === null ? null : best / 100;
     }
@@ -1088,6 +1106,21 @@
           remap.push([u.freq, f]); u.freq = f; st.freq = f;
           userDataChanged = true;
         } else { console.warn('[radio] no free spot for', u.name); }
+      } else {
+        // Placed on the wrong side of a station of another kind (e.g. an
+        // Internet station before an FM one, from the old spot picker):
+        // move it to a spot that keeps the order, if there is one.
+        const g = groupOf(st.freq), gs = STATION_GROUPS[g].start, ge = groupEnd(g);
+        const others = placed.filter(o => o.freq > gs + 1e-9 && o.freq < ge - 1e-9);
+        const key = orderKey(st);
+        const now = slotOrderCost(h(st.freq), key, others, h, orderKey, cmpKey);
+        if (now >= 1000) {
+          const f = freeSlot(st, placed);
+          if (f !== null && slotOrderCost(h(f), key, others, h, orderKey, cmpKey) < now) {
+            remap.push([u.freq, f]); u.freq = f; st.freq = f;
+            userDataChanged = true;
+          }
+        }
       }
       placed.push(st);
       stations.push(st);
@@ -3483,11 +3516,14 @@
     const { start, end, prev, next } = slotBounds(g, cand, except);
     const ideal = (prev + next) / 2;
     const used = new Set(stations.filter(s => s !== except).map(s => hundredths(s.freq)));
-    let best = null, bestD = Infinity;
+    const key = orderKey(cand);
+    const others = stations.filter(s => s !== except && groupOf(s.freq) === g && s.freq > start + 1e-9);
+    let best = null, bestCost = Infinity, bestD = Infinity;
     for (let k = hundredths(start) + 1; k < hundredths(end); k++) {
       if (used.has(k)) continue;
+      const cost = slotOrderCost(k, key, others, hundredths, orderKey, cmpKey);
       const d = Math.abs(k / 100 - ideal);
-      if (d < bestD - 1e-9) { bestD = d; best = k; }
+      if (cost < bestCost || (cost === bestCost && d < bestD - 1e-9)) { bestCost = cost; bestD = d; best = k; }
     }
     return best === null ? null : best / 100;
   }
