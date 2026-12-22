@@ -96,7 +96,8 @@ final class BroadcasterNowPlaying {
      * Community stations whose website runs the CBAA "metaradio" WordPress
      * plugin (Radio Relativity theme): its stationnow feed lists the song on
      * air first in "recent", with start time and length. Stream address part
-     * -> feed. City Park Radio (Triton 7LTN), found 23 Dec 2026.
+     * -> feed [-> time zone of the feed's "time", if not Sydney/Hobart].
+     * City Park Radio (Triton 7LTN), found 23 Dec 2026.
      */
     private static final String[][] METARADIO = {
             {"7ltnaac", "https://www.cityparkradio.com/wp-json/metaradio/v1/stationnow/?station=1"},
@@ -119,15 +120,16 @@ final class BroadcasterNowPlaying {
             {"livestream-redirect/3pvr", "https://www.pvfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/3ser", "https://www.caseyradio.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/3mgb", "https://www.3mgb.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
-            {"livestream-redirect/4nsa", "https://www.noosafm.org/wp-json/metaradio/v1/stationnow/?station=1"},
-            {"livestream-redirect/6ccr", "https://www.radiofremantle.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
-            {"livestream-redirect/5pba", "https://www.pbafm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
-            {"livestream-redirect/6nr", "https://www.curtinfm.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/4nsa", "https://www.noosafm.org/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Brisbane"},
+            {"livestream-redirect/6ccr", "https://www.radiofremantle.com.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
+            {"livestream-redirect/5pba", "https://www.pbafm.org.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Adelaide"},
+            {"livestream-redirect/6nr", "https://www.curtinfm.com.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
             // Inner FM: "3nraac", not "3nr" (Sunbury Radio is 3NRG).
             {"livestream-redirect/3nraac", "https://www.innerfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
             // VCA 88.5 Ellenbrook: its feed lists another Triton mount
             // (HSANTEST_ICE02), same station, so match on ours.
-            {"livestream-redirect/ellenbrook_rad", "https://885fm.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
+            {"livestream-redirect/6bcr", "https://www.bunburycommunityradio.com/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
+            {"livestream-redirect/ellenbrook_rad", "https://885fm.com.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
     };
 
     static String metaradioFor(String url) {
@@ -135,6 +137,12 @@ final class BroadcasterNowPlaying {
         String low = url.toLowerCase(java.util.Locale.ROOT);
         for (String[] f : METARADIO) if (low.contains(f[0])) return f[1];
         return null;
+    }
+
+    /** The zone the feed writes its song times in (Perth, Adelaide and Brisbane differ). */
+    static String metaradioZone(String feed) {
+        for (String[] f : METARADIO) if (f[1].equals(feed) && f.length > 2) return f[2];
+        return "Australia/Sydney";
     }
 
     /** The song on air from a metaradio feed, or null (none, or it should have ended: talk, a show). */
@@ -152,7 +160,7 @@ final class BroadcasterNowPlaying {
         // "time" is the station's local time (Australian), "duration" seconds.
         try {
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
-            f.setTimeZone(java.util.TimeZone.getTimeZone("Australia/Hobart"));
+            f.setTimeZone(java.util.TimeZone.getTimeZone(metaradioZone(feed)));
             long start = f.parse(now.optString("time", "")).getTime();
             long len = Math.max(60, now.optLong("duration", 0)) * 1000L;
             if (System.currentTimeMillis() > start + len + 120_000L) return null;
