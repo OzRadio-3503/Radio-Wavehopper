@@ -101,6 +101,10 @@ final class BroadcasterNowPlaying {
             // Inner FM 96.5: its website feed (innerfm.org.au) exists but logs no
             // songs; iHeart has them. "3nraac", not "3nr" (Sunbury is 3NRG).
             {"livestream-redirect/3nraac", "6328"},
+            // Website feeds that log no songs (23 Dec 2026), on iHeart instead:
+            {"livestream-redirect/3mdr", "9522"},          // 3MDR (3mdr-9522)
+            {"livestream-redirect/2blu", "9364"},          // 2BLU (radio-blue-mountains-9364)
+            {"livestream-redirect/3mgb", "9107"},          // 3MGB (3mgb-9107)
     };
 
     static String iheartFor(String url) {
@@ -159,7 +163,6 @@ final class BroadcasterNowPlaying {
             {"rcast.net/72445", "https://www.huonfm.com/wp-json/metaradio/v1/stationnow/?station=1"},
             // Radio Blue Mountains 2BLU (Triton 2BLU / 2BLUAAC): checked with
             // Breakfast with Patrick Leonard on air, songs logged.
-            {"livestream-redirect/2blu", "https://www.rbm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
             // Valley FM Canberra (Triton 1VFM / 1VFMAAC): feed lists our stream;
             // empty during Mike in the Morning (no song log), 23 Dec 2026.
             {"livestream-redirect/1vfm", "https://www.valleyfm.com/wp-json/metaradio/v1/stationnow/?station=1"},
@@ -169,10 +172,8 @@ final class BroadcasterNowPlaying {
             // station's website; each feed lists the same stream as the app.
             {"livestream-redirect/2rrr", "https://www.2rrr.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/highland_fm", "https://www.highlandfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
-            {"livestream-redirect/3mdr", "https://3mdr.com/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/3pvr", "https://www.pvfm.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/3ser", "https://www.caseyradio.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
-            {"livestream-redirect/3mgb", "https://www.3mgb.org.au/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/4nsa", "https://www.noosafm.org/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Brisbane"},
             {"livestream-redirect/6ccr", "https://www.radiofremantle.com.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
             {"livestream-redirect/5pba", "https://www.pbafm.org.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Adelaide"},
