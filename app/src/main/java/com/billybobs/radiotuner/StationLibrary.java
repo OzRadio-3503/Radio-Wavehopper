@@ -354,6 +354,22 @@ public final class StationLibrary {
     /** Layout 9 -> 10: talkSPORT 2 (DAB 11A) moved before BBC Radio 5 Sports Extra (12B). */
     private static final String LAYOUT9_TO_LAYOUT10 = "88.0=87.88";
 
+    /**
+     * Layout 11 -> 12: built-ins on neighbouring spots spread out (4BC, 6PR in
+     * Talk) and Australia (national)'s Internet stations put in A-Z order with
+     * gaps. Includes a swap (99.16, 99.17), so look each one up once only.
+     */
+    private static final String LAYOUT11_TO_LAYOUT12 = "88.85=88.82,88.86=88.84,99.16=99.14,99.17=99.16,99.15=99.18";
+
+    /** New frequency for a layout-11 one, or null if that station didn't move. */
+    public static String layout12FreqFor(String layout11Freq) {
+        for (String pair : LAYOUT11_TO_LAYOUT12.split(",")) {
+            int eq = pair.indexOf('=');
+            if (pair.substring(0, eq).equals(layout11Freq)) return pair.substring(eq + 1);
+        }
+        return null;
+    }
+
     /** Layout 10 -> 11: Retro Hit Radio moved up one, leaving room before it. */
     private static final String LAYOUT10_TO_LAYOUT11 = "99.68=99.69";
 
@@ -592,8 +608,8 @@ public final class StationLibrary {
         stations.add(new Station(88.65, "WNYC", "820 AM", "https://fm939.wnyc.org/wnycfm"));
         stations.add(new Station(88.7, "KHVH 830 AM", "830 AM", "https://stream.revma.ihrhls.com/zc4748"));
         stations.add(new Station(88.8, "2GB Sydney", "873 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/2GBAAC.aac"));
-        stations.add(new Station(88.85, "4BC", "882 AM", "http://playerservices.streamtheworld.com/api/livestream-redirect/4BC.mp3"));
-        stations.add(new Station(88.86, "6PR", "882 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/6PR.mp3"));
+        stations.add(new Station(88.82, "4BC", "882 AM", "http://playerservices.streamtheworld.com/api/livestream-redirect/4BC.mp3"));
+        stations.add(new Station(88.84, "6PR", "882 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/6PR.mp3"));
         stations.add(new Station(88.87, "2CC", "1206 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/2CCAAC.aac"));
         stations.add(new Station(88.9, "2SM 1269", "1269 AM", "https://cast4.asurahosting.com/proxy/2sm1269/stream"));
         stations.add(new Station(88.95, "FIVEAA", "1395 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/FIVEAA_AAC128.aac"));
@@ -720,9 +736,9 @@ public final class StationLibrary {
         // ---- Australia (national) ----
         stations.add(new Station(99.1, "Triple M Classic Rock", "DAB only", "https://sa47.scastream.com.au/live/2classicrock_128.stream/playlist.m3u8"));
         stations.add(new Station(99.12, "Triple J Hottest", "DAB only", "https://mediaserviceslive.akamaized.net/hls/live/2109455/triplejhottest/v0-221.m3u8"));
-        stations.add(new Station(99.15, "Yacht Rock", "Internet only", "http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8"));
-        stations.add(new Station(99.16, "Powerzone", "Internet only", "https://listen2.streamaudio.co:8090/stream1.mp3"));
-        stations.add(new Station(99.17, "The Fresh Mix", "Internet only", "https://streaming.starterfm.com/listen/freshmix/mix192"));
+        stations.add(new Station(99.14, "Powerzone", "Internet only", "https://listen2.streamaudio.co:8090/stream1.mp3"));
+        stations.add(new Station(99.16, "The Fresh Mix", "Internet only", "https://streaming.starterfm.com/listen/freshmix/mix192"));
+        stations.add(new Station(99.18, "Yacht Rock", "Internet only", "http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8"));
         // ---- New Zealand ----
         stations.add(new Station(99.2, "Radio Dunedin", "1305 AM", "https://stream.radioaotearoa.com/hls/RadioDunedin.m3u8"));
         stations.add(new Station(99.3, "Brian FM Oamaru", "88.8 FM", "https://das-edge53-sa48-futuri-dal03.cdnstream.com/7654_128k.aac"));

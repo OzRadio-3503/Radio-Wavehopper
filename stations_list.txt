@@ -28,8 +28,8 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  88.65 MHz - WNYC [820 AM · US] (https://fm939.wnyc.org/wnycfm)
  88.70 MHz - KHVH 830 AM [830 AM · US] (https://stream.revma.ihrhls.com/zc4748)
  88.80 MHz - 2GB Sydney [873 AM · NSW] (https://playerservices.streamtheworld.com/api/livestream-redirect/2GBAAC.aac)
- 88.85 MHz - 4BC [882 AM · QLD] (http://playerservices.streamtheworld.com/api/livestream-redirect/4BC.mp3)
- 88.86 MHz - 6PR [882 AM · WA] (https://playerservices.streamtheworld.com/api/livestream-redirect/6PR.mp3)
+ 88.82 MHz - 4BC [882 AM · QLD] (http://playerservices.streamtheworld.com/api/livestream-redirect/4BC.mp3)
+ 88.84 MHz - 6PR [882 AM · WA] (https://playerservices.streamtheworld.com/api/livestream-redirect/6PR.mp3)
  88.87 MHz - 2CC [1206 AM · ACT] (https://playerservices.streamtheworld.com/api/livestream-redirect/2CCAAC.aac)
  88.90 MHz - 2SM 1269 [1269 AM · NSW] (https://cast4.asurahosting.com/proxy/2sm1269/stream)
  88.95 MHz - FIVEAA [1395 AM · SA] (https://playerservices.streamtheworld.com/api/livestream-redirect/FIVEAA_AAC128.aac)
@@ -164,9 +164,9 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 --- AUSTRALIA (NATIONAL) ---
  99.10 MHz - Triple M Classic Rock [DAB only · block 9A · VIC] (https://sa47.scastream.com.au/live/2classicrock_128.stream/playlist.m3u8) [HLS]
  99.12 MHz - Triple J Hottest [DAB only · block 9C · AU] (https://mediaserviceslive.akamaized.net/hls/live/2109455/triplejhottest/v0-221.m3u8) [HLS]
- 99.15 MHz - Yacht Rock [Internet only · AU] (http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8) [HLS]
- 99.16 MHz - Powerzone [Internet only · AU] (https://listen2.streamaudio.co:8090/stream1.mp3)
- 99.17 MHz - The Fresh Mix [Internet only · AU] (https://streaming.starterfm.com/listen/freshmix/mix192)
+ 99.14 MHz - Powerzone [Internet only · AU] (https://listen2.streamaudio.co:8090/stream1.mp3)
+ 99.16 MHz - The Fresh Mix [Internet only · AU] (https://streaming.starterfm.com/listen/freshmix/mix192)
+ 99.18 MHz - Yacht Rock [Internet only · AU] (http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8) [HLS]
 
 --- NEW ZEALAND ---
  99.20 MHz - Radio Dunedin [1305 AM · NZ] (https://stream.radioaotearoa.com/hls/RadioDunedin.m3u8) [HLS]
