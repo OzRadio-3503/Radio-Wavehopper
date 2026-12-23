@@ -363,6 +363,7 @@ public class PlaybackService extends Service {
                     }
                 }
                 if (song == null && tagTitle != null) song = SongText.fromTags(tagArtist, tagTitle, name);
+                if (song != null && broadcasterNowPlaying != null) song = broadcasterNowPlaying.ordered(song);   // "Title - Artist" stations
                 if (song != null) {
                     // Lookup-first stations keep it as a backup (see BroadcasterNowPlaying.streamSong).
                     if (broadcasterNowPlaying != null && !broadcasterNowPlaying.streamSong(song[0], song[1])) return;

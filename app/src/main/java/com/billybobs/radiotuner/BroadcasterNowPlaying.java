@@ -346,6 +346,24 @@ final class BroadcasterNowPlaying {
     }
 
     /**
+     * Stations whose stream always sends "Title - Artist": turned round before
+     * showing. The Breeze Auckland: 12 of 12 songs in Matt's logs that way
+     * ("Eternal Flame - Atomic Kitten", "Take On Me - A-ha"), 23 Dec 2026.
+     */
+    private static final String[] TITLE_FIRST = {
+            "mediaworks.streamguys1.com/breeze-",   // The Breeze (MediaWorks NZ)
+    };
+
+    /** {artist, title} for a song from the playing station's stream, turned round for TITLE_FIRST stations. */
+    String[] ordered(String[] song) {
+        String url = source.url();
+        if (song == null || url == null || song[0].isEmpty()) return song;
+        String low = url.toLowerCase(java.util.Locale.ROOT);
+        for (String k : TITLE_FIRST) if (low.contains(k)) return new String[]{song[1], song[0]};
+        return song;
+    }
+
+    /**
      * Stations that send some songs as "Title - Artist" and others as
      * "Artist - Title" (Star FM St Helens: "Sleigh Ride - Spice Girls" but
      * "Roxy Music - Jealous Guy"). Their songs are checked against the
