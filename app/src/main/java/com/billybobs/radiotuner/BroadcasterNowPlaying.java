@@ -234,6 +234,8 @@ final class BroadcasterNowPlaying {
             {"livestream-redirect/6nr", "https://www.curtinfm.com.au/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
             // VCA 88.5 Ellenbrook: its feed lists another Triton mount
             // (HSANTEST_ICE02), same station, so match on ours.
+            // 2SSR 99.7 Sutherland Shire (its own Shoutcast on radio12 port 8000), 23 Dec 2026.
+            {"radio12.shoutcast.net.au:8000/stream", "https://www.2ssr.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
             // 2NUR 103.7 Newcastle (Triton 2NURFM); Matt spotted it, 23 Dec 2026.
             {"livestream-redirect/2nurfm", "https://www.2nurfm.com.au/wp-json/metaradio/v1/stationnow/?station=1"},
             {"livestream-redirect/6bcr", "https://www.bunburycommunityradio.com/wp-json/metaradio/v1/stationnow/?station=1", "Australia/Perth"},
