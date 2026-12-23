@@ -359,6 +359,9 @@ final class BroadcasterNowPlaying {
      */
     private static final String[][] SHOW_FEEDS = {
             {"sounds.threedradio.com", "https://threedradio.com/wp-json/radio-logic/v1/current-show"},
+            // 2MCE Bathurst: no feed, but its homepage (OnAir2 theme) says
+            // "Now On Air" + the show; read from the page, at most every 5 min.
+            {"stream.2mce.org/2mce", "html:https://2mce.org/"},
     };
 
     static String showFeedFor(String url) {
@@ -369,8 +372,29 @@ final class BroadcasterNowPlaying {
     }
 
     private static String[] showFeedNow(String feed) throws Exception {
+        if (feed.startsWith("html:")) return showFromPage(feed.substring(5));
         org.json.JSONObject j = new org.json.JSONObject(get(feed, "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
         return showName(j.optJSONObject("show"));
+    }
+
+    // Show names read from a homepage: page -> {time read, show} (pages are big, so 5 min).
+    private static final java.util.Map<String, Object[]> pageShows = new java.util.concurrent.ConcurrentHashMap<>();
+    private static final java.util.regex.Pattern ON_AIR_TITLE = java.util.regex.Pattern.compile(
+            "Now On Air[\\s\\S]{0,600}?class=\"qt-title[^\"]*\"[^>]*>\\s*<a[^>]*>([^<]+)</a>");
+
+    /** The show in a homepage's "Now On Air" box (OnAir2 WordPress theme), or null. */
+    private static String[] showFromPage(String page) throws Exception {
+        Object[] c = pageShows.get(page);
+        long nowMs = System.currentTimeMillis();
+        if (c != null && nowMs - (Long) c[0] < 5 * 60_000L) return (String[]) c[1];
+        java.util.regex.Matcher m = ON_AIR_TITLE.matcher(get(page, "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
+        String[] show = null;
+        if (m.find()) {
+            String name = android.text.Html.fromHtml(m.group(1).trim(), android.text.Html.FROM_HTML_MODE_LEGACY).toString().trim();
+            if (!name.isEmpty()) show = new String[]{"", name};
+        }
+        pageShows.put(page, new Object[]{nowMs, show});
+        return show;
     }
 
     /**
