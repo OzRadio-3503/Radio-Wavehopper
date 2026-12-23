@@ -94,6 +94,17 @@ final class BroadcasterNowPlaying {
         return !lookupHasSong;
     }
 
+    /**
+     * A text field from a status page or feed, "" if missing. org.json's
+     * optString turns a JSON null into the word "null", which 4RIM Boonah's
+     * Icecast page showed as the song (23 Dec 2026).
+     */
+    static String str(org.json.JSONObject o, String key) {
+        if (o == null || o.isNull(key)) return "";
+        String v = o.optString(key, "");
+        return "null".equalsIgnoreCase(v.trim()) ? "" : v;
+    }
+
     /** The stream sent a title itself: no need to poll anything for this station. */
     void noteStreamTitle() {
         String url = source.url();
@@ -175,7 +186,7 @@ final class BroadcasterNowPlaying {
         if (body != null && !body.trim().isEmpty()) {
             org.json.JSONObject j = new org.json.JSONObject(body);
             String[] song = iheartSong(j, 60_000L);
-            if (song != null || !j.optString("title", "").trim().isEmpty()) return song;
+            if (song != null || !str(j, "title").trim().isEmpty()) return song;
         }
         org.json.JSONArray data = new org.json.JSONObject(get(base + "trackHistory?limit=1")).optJSONArray("data");
         return data == null ? null : iheartSong(data.optJSONObject(0), 120_000L);
@@ -184,7 +195,7 @@ final class BroadcasterNowPlaying {
     /** Artist and title of one iHeart track entry, or null if it is empty or ended more than graceMs ago. */
     private static String[] iheartSong(org.json.JSONObject j, long graceMs) {
         if (j == null) return null;
-        String a = j.optString("artist", "").trim(), t = j.optString("title", "").trim();
+        String a = str(j, "artist").trim(), t = str(j, "title").trim();
         long end = j.optLong("endTime", 0);
         if (end > 0 && end < 100_000_000_000L) end *= 1000L;   // trackHistory gives seconds, currentTrackMeta ms
         if (t.isEmpty() || (end > 0 && System.currentTimeMillis() > end + graceMs)) return null;
@@ -249,7 +260,7 @@ final class BroadcasterNowPlaying {
     private static String[] siteNow(String feed) throws Exception {
         org.json.JSONObject j = new org.json.JSONObject(get(feed + "?_c=" + (System.currentTimeMillis() / 30_000L),
                 "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
-        String a = j.optString("artist", "").trim(), t = j.optString("title", "").trim();
+        String a = str(j, "artist").trim(), t = str(j, "title").trim();
         if (a.isEmpty() || t.isEmpty()) return null;
         return new String[]{a, t};
     }
@@ -277,13 +288,13 @@ final class BroadcasterNowPlaying {
         org.json.JSONArray recent = j.optJSONArray("recent");
         if (now == null && !j.has("now") && recent != null) now = recent.optJSONObject(0);
         if (now == null) return null;
-        String a = now.optString("artist", "").trim(), t = now.optString("title", "").trim();
+        String a = str(now, "artist").trim(), t = str(now, "title").trim();
         if (t.isEmpty()) return null;
         // "time" is the station's local time (Australian), "duration" seconds.
         try {
             java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("yyyy-MM-dd HH:mm:ss", java.util.Locale.ROOT);
             f.setTimeZone(java.util.TimeZone.getTimeZone(metaradioZone(feed)));
-            long start = f.parse(now.optString("time", "")).getTime();
+            long start = f.parse(str(now, "time")).getTime();
             long len = Math.max(60, now.optLong("duration", 0)) * 1000L;
             if (System.currentTimeMillis() > start + len + 120_000L) return null;
         } catch (Exception ignored) { /* no usable time: show it anyway */ }
@@ -413,8 +424,8 @@ final class BroadcasterNowPlaying {
                     org.json.JSONObject now = j.optJSONObject("now_playing");
                     org.json.JSONObject songJ = now == null ? null : now.optJSONObject("song");
                     if (songJ == null) throw new java.io.IOException("no song");
-                    String a = songJ.optString("artist", "").trim(), t = songJ.optString("title", "").trim();
-                    text = !a.isEmpty() && !t.isEmpty() ? a + " - " + t : songJ.optString("text", "").trim();
+                    String a = str(songJ, "artist").trim(), t = str(songJ, "title").trim();
+                    text = !a.isEmpty() && !t.isEmpty() ? a + " - " + t : str(songJ, "text").trim();
                 } else if (m.equals("icecast")) {
                     org.json.JSONObject ice = new org.json.JSONObject(get(base + "/status-json.xsl")).optJSONObject("icestats");
                     if (ice == null) throw new java.io.IOException("no icestats");
@@ -424,7 +435,7 @@ final class BroadcasterNowPlaying {
                         for (int i = 0; i < arr.length(); i++) {
                             org.json.JSONObject src = arr.optJSONObject(i);
                             if (src == null) continue;
-                            String lu = src.optString("listenurl", "");
+                            String lu = str(src, "listenurl");
                             try { lu = java.net.URLDecoder.decode(lu, "UTF-8"); } catch (Exception ignored) {}
                             if (!mount.isEmpty() && !mount.equals("/") && lu.toLowerCase(java.util.Locale.ROOT).endsWith(mount)) { pick = src; break; }
                         }
@@ -433,7 +444,7 @@ final class BroadcasterNowPlaying {
                         pick = ice.optJSONObject("source");
                     }
                     if (pick == null) throw new java.io.IOException("no matching source");
-                    String a = pick.optString("artist", "").trim(), t = pick.optString("title", "").trim();
+                    String a = str(pick, "artist").trim(), t = str(pick, "title").trim();
                     text = !a.isEmpty() && !t.isEmpty() && !t.contains(" - ") ? a + " - " + t : t;
                 } else if (m.equals("shoutcast1")) {
                     // Old Shoutcast (v1): /7.html is "listeners,status,peak,max,unique,bitrate,song".
@@ -445,7 +456,7 @@ final class BroadcasterNowPlaying {
                 } else if (m.equals("shoutcast")) {
                     org.json.JSONObject sc = new org.json.JSONObject(get(base + "/stats?json=1"));
                     if (!sc.has("songtitle")) throw new java.io.IOException("no songtitle");
-                    text = sc.optString("songtitle", "").trim();
+                    text = str(sc, "songtitle").trim();
                 }
             } catch (Exception e) {
                 if (known != null && known.equals(m)) throw e;   // what used to work failed: report it
@@ -484,8 +495,8 @@ final class BroadcasterNowPlaying {
             if (!"music".equals(seg.optString("segment_type", "music"))) return null;
             org.json.JSONObject titles = seg.optJSONObject("titles");
             if (titles == null) return null;
-            String artist = titles.optString("primary", "").trim();
-            String title = titles.optString("secondary", "").trim();
+            String artist = str(titles, "primary").trim();
+            String title = str(titles, "secondary").trim();
             if (title.isEmpty()) return null;
             return new String[]{artist, title};
         }

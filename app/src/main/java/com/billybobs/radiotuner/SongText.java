@@ -47,6 +47,9 @@ final class SongText {
         // Some stations write "&" as "[+]" ("FOUR SEASONS [+] FRANKIE VALLI").
         artist = squash(artist.replace("[+]", "&"));
         title = squash(title.replace("[+]", "&"));
+        // A missing field written out as the word "null" (4RIM Boonah, 23 Dec 2026).
+        if (artist.equalsIgnoreCase("null")) artist = "";
+        if (title.equalsIgnoreCase("null")) title = "";
         if (title.isEmpty()) { title = artist; artist = ""; }
         if (title.isEmpty()) return null;
         // The same text as both artist and title ("Jimi Hendrix - Manic
