@@ -132,6 +132,7 @@ final class BroadcasterNowPlaying {
             // 2EAR 107.5 Moruya (Triton 2EAR): no website feed; iheart.com/live/
             // 2ear-11249, checked with The Flaming Lips on air, 23 Dec 2026.
             {"livestream-redirect/2ear", "11249"},
+            {"livestream-redirect/xlfmaac", "9944"},     // XLFM 96.1 Cooma (Snowy Mountains Classic Hits)
             // Found by searching iheart.com for each station with no other
             // source, 23 Dec 2026. Seen with a song then:
             {"livestream-redirect/2sea_eden", "9048"},     // 2SEA Eden
