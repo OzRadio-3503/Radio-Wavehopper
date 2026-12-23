@@ -66,6 +66,7 @@ final class BroadcasterNowPlaying {
             "ba864be6-11d1-4e13-aa74-f8e8781f64f6",   // 2BRW Braidwood (Radiomast): sends show names
             "territoryfm.com:8443/territoryfm",       // Territory FM: sends songs only some of the time
             "s6.myradiostream.com:11056",             // Star FM St Helens: status page, order-checked (CHECK_ORDER)
+            "mediaworks.streamguys1.com/breeze-akl",  // The Breeze Auckland: MediaWorks feed first, stream (turned round) as backup
     };
 
     static boolean lookupFirst(String url) {
@@ -250,6 +251,9 @@ final class BroadcasterNowPlaying {
      */
     private static final String[][] SITE_NOW = {
             {"livestream-redirect/2ccc", "https://coastfm.org.au/wp-json/coastfm/v1/nowplaying"},
+            // The Breeze Auckland: MediaWorks' own feed (the one rova uses). Its
+            // stream's titles went empty (23 Dec 2026); this has artist and title apart.
+            {"mediaworks.streamguys1.com/breeze-akl", "https://radio-api.mediaworks.nz/radio-api/v3/station/thebreeze/auckland/web?unique=true"},
     };
 
     static String siteNowFor(String url) {
@@ -259,8 +263,32 @@ final class BroadcasterNowPlaying {
         return null;
     }
 
+    /**
+     * MediaWorks NZ (rova): nowPlaying[0] is {type:"Song", name, artist,
+     * played_date "MM/dd/yyyy", played_time NZ local, length_in_secs}. Null
+     * for ads/talk, or once the song is over (+2 min).
+     */
+    private static String[] mediaworksNow(String feed) throws Exception {
+        org.json.JSONObject j = new org.json.JSONObject(get(feed + "&_c=" + (System.currentTimeMillis() / 30_000L),
+                "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
+        org.json.JSONArray np = j.optJSONArray("nowPlaying");
+        org.json.JSONObject now = np == null ? null : np.optJSONObject(0);
+        if (now == null || !"song".equalsIgnoreCase(str(now, "type"))) return null;
+        String a = str(now, "artist").trim(), t = str(now, "name").trim();
+        if (t.isEmpty()) return null;
+        try {
+            java.text.SimpleDateFormat f = new java.text.SimpleDateFormat("MM/dd/yyyy HH:mm:ss", java.util.Locale.ROOT);
+            f.setTimeZone(java.util.TimeZone.getTimeZone("Pacific/Auckland"));
+            long start = f.parse(str(now, "played_date") + " " + str(now, "played_time")).getTime();
+            long len = (long) (Math.max(60, now.optDouble("length_in_secs", 0)) * 1000);
+            if (System.currentTimeMillis() > start + len + 120_000L) return null;
+        } catch (Exception ignored) { /* no usable time: show it anyway */ }
+        return new String[]{a, t};
+    }
+
     /** The song from a station website's own feed, or null (none, or just the station name). */
     private static String[] siteNow(String feed) throws Exception {
+        if (feed.contains("radio-api.mediaworks.nz")) return mediaworksNow(feed);
         org.json.JSONObject j = new org.json.JSONObject(get(feed + "?_c=" + (System.currentTimeMillis() / 30_000L),
                 "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
         String a = str(j, "artist").trim(), t = str(j, "title").trim();
