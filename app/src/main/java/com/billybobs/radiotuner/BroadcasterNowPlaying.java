@@ -65,6 +65,7 @@ final class BroadcasterNowPlaying {
     private static final String[] LOOKUP_FIRST = {
             "ba864be6-11d1-4e13-aa74-f8e8781f64f6",   // 2BRW Braidwood (Radiomast): sends show names
             "territoryfm.com:8443/territoryfm",       // Territory FM: sends songs only some of the time
+            "s6.myradiostream.com:11056",             // Star FM St Helens: status page, order-checked (CHECK_ORDER)
     };
 
     static boolean lookupFirst(String url) {
@@ -282,6 +283,11 @@ final class BroadcasterNowPlaying {
     private static String[] metaradioNow(String feed) throws Exception {
         org.json.JSONObject j = new org.json.JSONObject(get(feed + "&_c=" + (System.currentTimeMillis() / 30_000L),
                 "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
+        String[] song = metaradioSong(j, feed);
+        return song != null ? song : showName(j.optJSONObject("program_now"));
+    }
+
+    private static String[] metaradioSong(org.json.JSONObject j, String feed) {
         // "now" is the song on air (null between songs or in a show with no
         // song log); older copies of the plugin only have "recent", newest first.
         org.json.JSONObject now = j.optJSONObject("now");
@@ -299,6 +305,107 @@ final class BroadcasterNowPlaying {
             if (System.currentTimeMillis() > start + len + 120_000L) return null;
         } catch (Exception ignored) { /* no usable time: show it anyway */ }
         return new String[]{a, t};
+    }
+
+    /**
+     * The show on air ("Midweek Community Mixtape with Ethan Murray"), shown
+     * when a station logs no song. Matt asked for this (23 Dec 2026).
+     */
+    private static String[] showName(org.json.JSONObject show) {
+        if (show == null) return null;
+        String name = str(show, "name").trim();
+        if (name.isEmpty()) name = str(show, "title").trim();
+        if (name.isEmpty()) return null;
+        String who = str(show, "presenter").trim();
+        if (!who.isEmpty() && !name.toLowerCase(java.util.Locale.ROOT).contains(who.toLowerCase(java.util.Locale.ROOT)))
+            name = name + " with " + who;
+        return new String[]{"", name};
+    }
+
+    /**
+     * Stations with no song anywhere, but a website that says which show is
+     * on: stream address part -> current-show feed. Three D Radio (radio-logic
+     * plugin), 23 Dec 2026.
+     */
+    private static final String[][] SHOW_FEEDS = {
+            {"sounds.threedradio.com", "https://threedradio.com/wp-json/radio-logic/v1/current-show"},
+    };
+
+    static String showFeedFor(String url) {
+        if (url == null) return null;
+        String low = url.toLowerCase(java.util.Locale.ROOT);
+        for (String[] f : SHOW_FEEDS) if (low.contains(f[0])) return f[1];
+        return null;
+    }
+
+    private static String[] showFeedNow(String feed) throws Exception {
+        org.json.JSONObject j = new org.json.JSONObject(get(feed, "Mozilla/5.0 (Linux; Android) RadioWavehopper"));
+        return showName(j.optJSONObject("show"));
+    }
+
+    /**
+     * Stations that send some songs as "Title - Artist" and others as
+     * "Artist - Title" (Star FM St Helens: "Sleigh Ride - Spice Girls" but
+     * "Roxy Music - Jealous Guy"). Their songs are checked against the
+     * iTunes catalogue and turned round when it only knows them the other way.
+     */
+    private static final String[] CHECK_ORDER = {
+            "s6.myradiostream.com:11056",   // Star FM St Helens
+    };
+
+    static boolean checksOrder(String url) {
+        if (url == null) return false;
+        String low = url.toLowerCase(java.util.Locale.ROOT);
+        for (String k : CHECK_ORDER) if (low.contains(k)) return true;
+        return false;
+    }
+
+    private static final java.util.Map<String, Boolean> swapCache =
+            java.util.Collections.synchronizedMap(new java.util.LinkedHashMap<String, Boolean>(64, 0.75f, true) {
+                @Override protected boolean removeEldestEntry(java.util.Map.Entry<String, Boolean> e) { return size() > 200; }
+            });
+
+    /** Lower case, no brackets ("(Radio Edit)", "(Au)"), letters and digits only. */
+    static String norm(String s) {
+        if (s == null) return "";
+        s = s.toLowerCase(java.util.Locale.ROOT).replaceAll("\\([^)]*\\)|\\[[^]]*\\]", " ");
+        s = s.replace("&", " and ").replaceAll("^the\\s+", "");
+        return s.replaceAll("[^a-z0-9]", "");
+    }
+
+    static boolean same(String x, String y) {
+        if (x.isEmpty() || y.isEmpty()) return false;
+        if (x.equals(y)) return true;
+        return Math.min(x.length(), y.length()) >= 4 && (x.startsWith(y) || y.startsWith(x));
+    }
+
+    /** {artist, title}, turned round if the catalogue only knows it as {title, artist}. Network: call off the main thread. */
+    static String[] fixOrder(String[] song) {
+        if (song == null || song[0].isEmpty() || song[1].isEmpty()) return song;
+        String key = song[0] + "\u0000" + song[1];
+        Boolean swap = swapCache.get(key);
+        if (swap == null) {
+            swap = false;
+            try {
+                String a = norm(song[0]), t = norm(song[1]);
+                org.json.JSONArray res = new org.json.JSONObject(get("https://itunes.apple.com/search?term="
+                        + java.net.URLEncoder.encode(song[0] + " " + song[1], "UTF-8") + "&entity=song&limit=25"))
+                        .optJSONArray("results");
+                int fwd = 0, rev = 0;
+                for (int i = 0; res != null && i < res.length(); i++) {
+                    org.json.JSONObject r = res.optJSONObject(i);
+                    String ra = norm(str(r, "artistName")), rt = norm(str(r, "trackName"));
+                    if (same(ra, a) && same(rt, t)) fwd++;
+                    if (same(ra, t) && same(rt, a)) rev++;
+                }
+                swap = rev > 0 && fwd == 0;
+                swapCache.put(key, swap);
+                if (swap) DiagLog.log("song order: turned round " + song[0] + " - " + song[1]);
+            } catch (Exception e) {
+                return song;   // no answer: leave it as sent, try again next time
+            }
+        }
+        return swap ? new String[]{song[1], song[0]} : song;
     }
 
     static String bbcServiceFor(String url) {
@@ -323,6 +430,7 @@ final class BroadcasterNowPlaying {
         final String iheart = service == null ? iheartFor(url) : null;
         final String metaradio = service == null && iheart == null ? metaradioFor(url) : null;
         final String site = service == null && iheart == null && metaradio == null ? siteNowFor(url) : null;
+        final String showFeed = service == null && iheart == null && metaradio == null && site == null ? showFeedFor(url) : null;
         if ((iheart != null || metaradio != null || site != null) && streamHasTitles.contains(url)) return;
         if (service == null && iheart == null && metaradio == null && site == null) {
             // HLS and StreamTheWorld/Triton servers have no status page to read.
@@ -330,7 +438,7 @@ final class BroadcasterNowPlaying {
             if (low.contains(".m3u8") || low.contains("streamtheworld.com")) return;
             if (streamHasTitles.contains(url)) return;
             String m = method.get(url);
-            if (m != null && m.startsWith("none@")
+            if (showFeed == null && m != null && m.startsWith("none@")
                     && System.currentTimeMillis() - Long.parseLong(m.substring(5)) < NO_STATUS_RETRY_MS) return;
         }
         final String name = source.name();
@@ -347,12 +455,17 @@ final class BroadcasterNowPlaying {
                 song = service != null ? bbcNow(service) : iheart != null ? iheartNow(iheart)
                         : metaradio != null ? metaradioNow(metaradio)
                         : site != null ? siteNow(site) : statusPageNow(url, name);
+                if (song != null && checksOrder(url)) song = fixOrder(song);
             } catch (Exception e) {
                 if (!what.equals(loggedFailureFor)) {   // log once per station, not every 30 s
                     loggedFailureFor = what;
                     DiagLog.log(who + " now playing (" + what + ") failed: " + e.getClass().getSimpleName()
                             + (e.getMessage() == null ? "" : " " + e.getMessage()));
                 }
+            }
+            // No song, but the station's website says which show is on (Three D Radio).
+            if (song == null && showFeed != null) {
+                try { song = showFeedNow(showFeed); } catch (Exception ignored) { }
             }
             if (song == null) {
                 // Lookup-first station with nothing from the lookup: back to the stream's own text.
