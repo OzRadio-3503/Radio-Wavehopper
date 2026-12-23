@@ -142,6 +142,7 @@ final class BroadcasterNowPlaying {
             // Website feeds that log no songs (23 Dec 2026), on iHeart instead:
             {"territoryfm.com:8443/territoryfm", "6326"},  // Territory FM (territory-fm-6326), LOOKUP_FIRST
             {"livestream-redirect/swrfm", "9047"},         // SWR 99.9 Blacktown (swr-999-fm-9047); stream also sends titles
+            {"livestream-redirect/4bay", "9440"},          // Bay FM 100.3 Redlands (bay-fm-1003-9440)
             {"livestream-redirect/3mdr", "9522"},          // 3MDR (3mdr-9522)
             {"livestream-redirect/2blu", "9364"},          // 2BLU (radio-blue-mountains-9364)
             {"livestream-redirect/3mgb", "9107"},          // 3MGB (3mgb-9107)
