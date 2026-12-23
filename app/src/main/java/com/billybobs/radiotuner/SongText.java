@@ -18,6 +18,7 @@ final class SongText {
     private static final Pattern ATTR_ARTIST = Pattern.compile("artist=\"([^\"]*)\"");
     private static final Pattern NUM_ENTITY = Pattern.compile("&#(x?)([0-9a-fA-F]{1,6});");
     private static final Pattern ISO_TIME = Pattern.compile("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d");
+    private static final Pattern LEADING_TIME = Pattern.compile("(?i)^\\d{1,2}[:.]\\d{2}\\s*(?:[ap]\\.?m\\.?)?\\s*-\\s*");
     private static final Pattern AUTOMATION = Pattern.compile("(?i)\\basset (start|stop)\\b");
 
     /**
@@ -57,6 +58,8 @@ final class SongText {
         if (artist.equalsIgnoreCase(title)) artist = "";
         // Everything as one "A - B - ..." line, so repeats can be spotted.
         String full = artist.isEmpty() ? title : artist + " - " + title;
+        // A clock time in front ("11:21 am - Tame Impala - Afterthought", Flow FM).
+        full = LEADING_TIME.matcher(full).replaceFirst("");
         String[] parts = full.split(" - ", -1);
         // Sent twice in a row ("Like A Prayer - Madonna - Like A Prayer -
         // Madonna"): keep the first half.
