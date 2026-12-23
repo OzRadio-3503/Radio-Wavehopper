@@ -18,6 +18,9 @@ final class SongText {
     private static final Pattern ATTR_ARTIST = Pattern.compile("artist=\"([^\"]*)\"");
     private static final Pattern NUM_ENTITY = Pattern.compile("&#(x?)([0-9a-fA-F]{1,6});");
     private static final Pattern ISO_TIME = Pattern.compile("\\d{4}-\\d\\d-\\d\\dT\\d\\d:\\d\\d");
+    private static final Pattern TILDE_COUNT = Pattern.compile("~\\d+$");
+    private static final Pattern CART_NAME = Pattern.compile("[A-Z][a-z]+(?:[A-Z][a-z]+)+");
+    private static final Pattern TITLE_BRACKET_ARTIST = Pattern.compile("(.+?)\\s*-\\s*\\(([^()]+)\\)");
     private static final Pattern LEADING_TIME = Pattern.compile("(?i)^\\d{1,2}[:.]\\d{2}\\s*(?:[ap]\\.?m\\.?)?\\s*-\\s*");
     private static final Pattern AUTOMATION = Pattern.compile("(?i)\\basset (start|stop)\\b");
 
@@ -48,6 +51,16 @@ final class SongText {
         // Some stations write "&" as "[+]" ("FOUR SEASONS [+] FRANKIE VALLI").
         artist = squash(artist.replace("[+]", "&"));
         title = squash(title.replace("[+]", "&"));
+        // Automation leftovers (2BRW, 23 Dec 2026): a "~0" counter on the end
+        // ("Rural Livestock~0"), and a cart name in one joined-up word ("SportIntro").
+        artist = TILDE_COUNT.matcher(artist).replaceFirst("").trim();
+        title = TILDE_COUNT.matcher(title).replaceFirst("").trim();
+        if (artist.isEmpty() && CART_NAME.matcher(title).matches()) return null;
+        // "Grease-(Frankie Valli)": title, then the artist in brackets (2TVR).
+        if (artist.isEmpty() && !title.contains(" - ")) {
+            Matcher tb = TITLE_BRACKET_ARTIST.matcher(title);
+            if (tb.matches()) { artist = tb.group(2).trim(); title = tb.group(1).trim(); }
+        }
         // A missing field written out as the word "null" (4RIM Boonah, 23 Dec 2026).
         if (artist.equalsIgnoreCase("null")) artist = "";
         if (title.equalsIgnoreCase("null")) title = "";

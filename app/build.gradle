@@ -10,8 +10,8 @@ android {
         applicationId "com.billybobs.radiotuner"
         minSdk 26
         targetSdk 36
-        versionCode 66
-        versionName "1.4.37"
+        versionCode 67
+        versionName "1.4.38"
     }
 
     // Signing for the GitHub build (.github/workflows/play-internal.yml), from
