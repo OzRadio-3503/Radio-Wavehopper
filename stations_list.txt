@@ -1,6 +1,6 @@
 ============================================================
 RADIO WAVEHOPPER - STATION FREQUENCIES LIST
-Dial: 87.50 - 102.10  |  175 stations  |  Updated 14 Dec 2026
+Dial: 87.50 - 102.10  |  185 stations  |  Updated 23 Dec 2026
 Format: dial frequency - station [real frequency · state/country] (stream)
 (Generated from the stations list in app/src/main/assets/index.html - don't edit by hand.)
 ============================================================
@@ -18,6 +18,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  88.10 MHz - ABC Cricket [Internet only · AU] (https://mediaserviceslive.akamaized.net/hls/live/2118991/sportitinerant/v0-221.m3u8) [HLS]
  88.20 MHz - Guerilla Cricket [Internet only · UK] (https://s3.voscast.com:11173/1)
  88.30 MHz - SEN Fanatic [Internet only · AU] (https://d36bzojkpuw7nh.cloudfront.net/playlist.m3u8) [HLS]
+ 88.32 MHz - Triple M Cricket [Internet only · AU] (https://fastly.live.brightcove.com/6407044108112/ap-southeast-2/5833133821001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiaHB0NGE3LmVncmVzcy51d2JkcmMiLCJhY2NvdW50X2lkIjoiNTgzMzEzMzgyMTAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI1ODMzMTMzODIxMDAxIl0sImp0aSI6IjY0MDcwNDQxMDgxMTIifQ._toti8qIz5KDWL_4XxUhbyHQFXMqzVpg3xwp8SCKOqI/chunklist_1.m3u8) [HLS]
  88.35 MHz - Triple M NRL [Internet only · AU] (https://sports.scastream.com.au/2nrlhls_32/playlist.m3u8)
 
 --- TALK ---
@@ -124,6 +125,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  96.10 MHz - 4OUR Caboolture [101.5 FM · QLD] (https://stream.lava.net.au/au_qld_4our_caboolture1015)
  96.20 MHz - 4ZZZ [102.1 FM · QLD] (https://iheart.4zzz.org.au/4zzz)
  96.30 MHz - Sunshine FM [104.9 FM · QLD] (https://playerservices.streamtheworld.com/api/livestream-redirect/4SFM.mp3)
+ 96.35 MHz - Radio X [Internet only · QLD] (https://streaming.radio.co/s1aab82e80/listen)
 
 --- SOUTH AUSTRALIA ---
  96.40 MHz - Coast FM Adelaide [88.7 FM · SA] (http://streaming1.coastfm.com.au:8000/broadwavehigh.mp3)
@@ -147,6 +149,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  97.90 MHz - Bunbury Community Radio [103.7 FM · WA] (https://playerservices.streamtheworld.com/api/livestream-redirect/6BCRAAC.aac)
  98.00 MHz - H FM Armadale [107.3 FM · WA] (https://stream.hfm.radio:8443/;?type=http)
  98.10 MHz - Radio Fremantle [107.9 FM · WA] (https://playerservices.streamtheworld.com/api/livestream-redirect/6CCRAAC.aac)
+ 98.17 MHz - Radio X Gold [Internet only · WA] (https://neo.daremediagroup.com.au/listen/radio_x_gold/radio.mp3)
 
 --- TASMANIA ---
  98.20 MHz - Star FM St Helens [93.7 FM · TAS] (https://s6.myradiostream.com:11056/;?type=http&nocache=1795038414?0.47655228893962276)
@@ -170,6 +173,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 
 --- NEW ZEALAND ---
  99.20 MHz - Radio Dunedin [1305 AM · NZ] (https://stream.radioaotearoa.com/hls/RadioDunedin.m3u8) [HLS]
+ 99.25 MHz - Hutt Radio [88.3 FM · NZ] (https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_209AAC_SC)
  99.30 MHz - Brian FM Oamaru [88.8 FM · NZ] (https://das-edge53-sa48-futuri-dal03.cdnstream.com/7654_128k.aac)
  99.40 MHz - Radio Hauraki Westport [89.3 FM · NZ] (https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_04AAC_SC.aac)
  99.50 MHz - The Rock Auckland [90.2 FM · NZ] (https://mediaworks.streamguys1.com/rock_net_icy)
@@ -177,6 +181,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
  99.62 MHz - The Breeze Auckland [93.4 FM · NZ] (https://mediaworks.streamguys1.com/breeze-akl-high_icy)
  99.65 MHz - The Sound Auckland [93.8 FM · NZ] (https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8) [HLS]
  99.67 MHz - Coast Auckland [98.2 FM · NZ] (https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_07AAC.m3u8)
+ 99.68 MHz - Keep Laughing Forever Radio [Internet only · NZ] (https://la-ssd.myautodj.com:1160/stream)
  99.69 MHz - Retro Hit Radio [Internet only · NZ] (https://riphel02.radioca.st/stream)
 
 --- PACIFIC ---
@@ -198,6 +203,10 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 100.30 MHz - BBC Radio 2 [89.1 FM · UK] (https://a.files.bbci.co.uk/ms6/live/3441A116-B12E-4D2F-ACA8-C1984642FA4B/audio/simulcast/hls/nonuk/audio_syndication_low_sbr_v1/cfs/bbc_radio_two.m3u8) [HLS]
 100.40 MHz - FIP Marseille [90.9 FM · FR] (https://icecast.radiofrance.fr/fip-midfi.mp3)
 100.50 MHz - Rock Antenne [DAB only · block 5D · DE] (https://mp3channels.webradio.antenne.de/rockantenne)
+100.51 MHz - Radio Bob 80er [Internet only · DE] (https://streams.radiobob.de/bob-80srock/mp3-192/streams.radiobob.de/](https://streams.radiobob.de/bob-80srock/mp3-192/streams.radiobob.de)
+100.52 MHz - Radio Bob 70er Rock [Internet only · DE] (https://streams.radiobob.de/70errock/mp3-192/streams.radiobob.de)
+100.53 MHz - Radio Bob 90er [Internet only · DE] (https://streams.radiobob.de/bob-90srock/mp3-192/streams.radiobob.de/](https://streams.radiobob.de/bob-90srock/mp3-192/streams.radiobob.de)
+100.55 MHz - Radio Bob Rock Oldies [Internet only · DE] (https://streams.radiobob.de/rockoldies/mp3-192/streams.radiobob.de/](https://streams.radiobob.de/rockoldies/mp3-192/streams.radiobob.de)
 
 --- AMERICAS ---
 100.60 MHz - KBRW [680 AM · US] (https://tektite.streamguys1.com:5345/live)
@@ -207,6 +216,7 @@ Format: dial frequency - station [real frequency · state/country] (stream)
 101.00 MHz - WFMU [91.1 FM · US] (http://stream0.wfmu.org/freeform-high.aac)
 101.10 MHz - Pop 91.3 [91.3 FM · US] (http://streaming.live365.com/a25253)
 101.20 MHz - WLNG [92.1 FM · US] (http://cast6.asurahosting.com/proxy/barkoutl/stream)
+101.24 MHz - Pacific Coast Radio [Internet only · US] (https://s5.citrus3.com:2020/stream/pacificcoastradio)
 101.30 MHz - Aircheck Radio [Internet only · US] (http://sonic.radiostream.ca/8034/stream)
 101.40 MHz - Alt Boss Gold [Internet only · US] (http://ais-sa3.cdnstream1.com/2713_128.mp3)
 101.50 MHz - Casey Kasem Classic AT40 [Internet only · US] (https://stream.revma.ihrhls.com/zc6545)

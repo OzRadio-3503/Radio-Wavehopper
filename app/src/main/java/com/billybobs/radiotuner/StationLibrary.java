@@ -235,6 +235,17 @@ public final class StationLibrary {
             BY_NAME.put("Powerzone", "AU");
             BY_NAME.put("Radio Free Phoenix", "US");
             BY_NAME.put("Retro Hit Radio", "NZ");
+            // Matt's own stations, built in 23 Dec 2026 (from his backup).
+            BY_NAME.put("Triple M Cricket", "AU");
+            BY_NAME.put("Radio X", "QLD");
+            BY_NAME.put("Radio X Gold", "WA");
+            BY_NAME.put("Hutt Radio", "NZ");
+            BY_NAME.put("Keep Laughing Forever Radio", "NZ");
+            BY_NAME.put("Radio Bob 80er", "DE");
+            BY_NAME.put("Radio Bob 70er Rock", "DE");
+            BY_NAME.put("Radio Bob 90er", "DE");
+            BY_NAME.put("Radio Bob Rock Oldies", "DE");
+            BY_NAME.put("Pacific Coast Radio", "US");
             BY_NAME.put("Retro Stream (weekends only)", "NSW");
             BY_NAME.put("Station X", "NSW");
             BY_NAME.put("Forever Classic 60s", "NSW");
@@ -599,6 +610,7 @@ public final class StationLibrary {
         stations.add(new Station(88.1, "ABC Cricket", "Internet only", "https://mediaserviceslive.akamaized.net/hls/live/2118991/sportitinerant/v0-221.m3u8"));
         stations.add(new Station(88.2, "Guerilla Cricket", "Internet only", "https://s3.voscast.com:11173/1"));
         stations.add(new Station(88.3, "SEN Fanatic", "Internet only", "https://d36bzojkpuw7nh.cloudfront.net/playlist.m3u8"));
+        stations.add(new Station(88.32, "Triple M Cricket", "Internet only", "https://fastly.live.brightcove.com/6407044108112/ap-southeast-2/5833133821001/eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJob3N0IjoiaHB0NGE3LmVncmVzcy51d2JkcmMiLCJhY2NvdW50X2lkIjoiNTgzMzEzMzgyMTAwMSIsImVobiI6ImZhc3RseS5saXZlLmJyaWdodGNvdmUuY29tIiwiaXNzIjoiYmxpdmUtcGxheWJhY2stc291cmNlLWFwaSIsInN1YiI6InBhdGhtYXB0b2tlbiIsImF1ZCI6WyI1ODMzMTMzODIxMDAxIl0sImp0aSI6IjY0MDcwNDQxMDgxMTIifQ._toti8qIz5KDWL_4XxUhbyHQFXMqzVpg3xwp8SCKOqI/chunklist_1.m3u8"));
         stations.add(new Station(88.35, "Triple M NRL", "Internet only", "https://sports.scastream.com.au/2nrlhls_32/playlist.m3u8"));
         // ---- Talk ----
         stations.add(new Station(88.4, "ABC News", "630 AM", "https://mediaserviceslive.akamaized.net/hls/live/2038311/newsradio/master.m3u8"));
@@ -701,6 +713,7 @@ public final class StationLibrary {
         stations.add(new Station(96.1, "4OUR Caboolture", "101.5 FM", "https://stream.lava.net.au/au_qld_4our_caboolture1015"));
         stations.add(new Station(96.2, "4ZZZ", "102.1 FM", "https://iheart.4zzz.org.au/4zzz"));
         stations.add(new Station(96.3, "Sunshine FM", "104.9 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/4SFM.mp3"));
+        stations.add(new Station(96.35, "Radio X", "Internet only", "https://streaming.radio.co/s1aab82e80/listen"));
         // ---- South Australia ----
         stations.add(new Station(96.4, "Coast FM Adelaide", "88.7 FM", "http://streaming1.coastfm.com.au:8000/broadwavehigh.mp3"));
         stations.add(new Station(96.5, "Lofty Radio", "88.9 FM", "https://stream04.sigile.net/lofty-48-aac"));
@@ -722,6 +735,7 @@ public final class StationLibrary {
         stations.add(new Station(97.9, "Bunbury Community Radio", "103.7 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/6BCRAAC.aac"));
         stations.add(new Station(98.0, "H FM Armadale", "107.3 FM", "https://stream.hfm.radio:8443/;?type=http"));
         stations.add(new Station(98.1, "Radio Fremantle", "107.9 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/6CCRAAC.aac"));
+        stations.add(new Station(98.17, "Radio X Gold", "Internet only", "https://neo.daremediagroup.com.au/listen/radio_x_gold/radio.mp3"));
         // ---- Tasmania ----
         stations.add(new Station(98.2, "Star FM St Helens", "93.7 FM", "https://s6.myradiostream.com:11056/;?type=http&nocache=1795038414?0.47655228893962276"));
         stations.add(new Station(98.3, "Huon FM", "95.3 FM", "https://stream3.rcast.net/72445"));
@@ -741,6 +755,7 @@ public final class StationLibrary {
         stations.add(new Station(99.18, "Yacht Rock", "Internet only", "http://sa47.scastream.com.au/live/7yachtrock_128.stream/playlist.m3u8"));
         // ---- New Zealand ----
         stations.add(new Station(99.2, "Radio Dunedin", "1305 AM", "https://stream.radioaotearoa.com/hls/RadioDunedin.m3u8"));
+        stations.add(new Station(99.25, "Hutt Radio", "88.3 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_209AAC_SC"));
         stations.add(new Station(99.3, "Brian FM Oamaru", "88.8 FM", "https://das-edge53-sa48-futuri-dal03.cdnstream.com/7654_128k.aac"));
         stations.add(new Station(99.4, "Radio Hauraki Westport", "89.3 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_04AAC_SC.aac"));
         stations.add(new Station(99.5, "The Rock Auckland", "90.2 FM", "https://mediaworks.streamguys1.com/rock_net_icy"));
@@ -748,6 +763,7 @@ public final class StationLibrary {
         stations.add(new Station(99.62, "The Breeze Auckland", "93.4 FM", "https://mediaworks.streamguys1.com/breeze-akl-high_icy"));
         stations.add(new Station(99.65, "The Sound Auckland", "93.8 FM", "https://digitalstreams.mediaworks.nz/sound_net/playlist.m3u8"));
         stations.add(new Station(99.67, "Coast Auckland", "98.2 FM", "https://playerservices.streamtheworld.com/api/livestream-redirect/NZME_07AAC.m3u8"));
+        stations.add(new Station(99.68, "Keep Laughing Forever Radio", "Internet only", "https://la-ssd.myautodj.com:1160/stream"));
         stations.add(new Station(99.69, "Retro Hit Radio", "Internet only", "https://riphel02.radioca.st/stream"));
         // ---- Pacific ----
         stations.add(new Station(99.7, "NC 1’ere", "89.0 FM", "https://nouvelle-caledonie.ice.infomaniak.ch/nouvelle-caledonie-128.mp3"));
@@ -767,6 +783,10 @@ public final class StationLibrary {
         stations.add(new Station(100.4, "FIP Marseille", "90.9 FM", "https://icecast.radiofrance.fr/fip-midfi.mp3"));
         // ---- Europe: Germany ----
         stations.add(new Station(100.5, "Rock Antenne", "DAB only", "https://mp3channels.webradio.antenne.de/rockantenne"));
+        stations.add(new Station(100.51, "Radio Bob 80er", "Internet only", "https://streams.radiobob.de/bob-80srock/mp3-192/streams.radiobob.de/](https://streams.radiobob.de/bob-80srock/mp3-192/streams.radiobob.de"));
+        stations.add(new Station(100.52, "Radio Bob 70er Rock", "Internet only", "https://streams.radiobob.de/70errock/mp3-192/streams.radiobob.de"));
+        stations.add(new Station(100.53, "Radio Bob 90er", "Internet only", "https://streams.radiobob.de/bob-90srock/mp3-192/streams.radiobob.de/](https://streams.radiobob.de/bob-90srock/mp3-192/streams.radiobob.de"));
+        stations.add(new Station(100.55, "Radio Bob Rock Oldies", "Internet only", "https://streams.radiobob.de/rockoldies/mp3-192/streams.radiobob.de/](https://streams.radiobob.de/rockoldies/mp3-192/streams.radiobob.de"));
         // ---- Americas: USA ----
         stations.add(new Station(100.6, "KBRW", "680 AM", "https://tektite.streamguys1.com:5345/live"));
         stations.add(new Station(100.7, "KOTZ", "720 AM", "https://playerservices.streamtheworld.com/api/livestream-redirect/KOTZAM.mp3"));
@@ -775,6 +795,7 @@ public final class StationLibrary {
         stations.add(new Station(101.0, "WFMU", "91.1 FM", "http://stream0.wfmu.org/freeform-high.aac"));
         stations.add(new Station(101.1, "Pop 91.3", "91.3 FM", "http://streaming.live365.com/a25253"));
         stations.add(new Station(101.2, "WLNG", "92.1 FM", "http://cast6.asurahosting.com/proxy/barkoutl/stream"));
+        stations.add(new Station(101.24, "Pacific Coast Radio", "Internet only", "https://s5.citrus3.com:2020/stream/pacificcoastradio"));
         // ---- Americas: internet only ----
         stations.add(new Station(101.3, "Aircheck Radio", "Internet only", "http://sonic.radiostream.ca/8034/stream"));
         stations.add(new Station(101.4, "Alt Boss Gold", "Internet only", "http://ais-sa3.cdnstream1.com/2713_128.mp3"));
