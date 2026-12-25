@@ -67,6 +67,7 @@ final class BroadcasterNowPlaying {
             "territoryfm.com:8443/territoryfm",       // Territory FM: sends songs only some of the time
             "s6.myradiostream.com:11056",             // Star FM St Helens: status page, order-checked (CHECK_ORDER)
             "mediaworks.streamguys1.com/breeze-akl",  // The Breeze Auckland: MediaWorks feed first, stream (turned round) as backup
+            "livestream-redirect/xlfmaac",            // XLFM Cooma: stream text gets stuck, iHeart (9944) is right
     };
 
     static boolean lookupFirst(String url) {
