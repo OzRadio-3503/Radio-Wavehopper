@@ -22,6 +22,11 @@ final class SongText {
     private static final Pattern CART_NAME = Pattern.compile("[A-Z][a-z]+(?:[A-Z][a-z]+)+");
     private static final Pattern TITLE_BRACKET_ARTIST = Pattern.compile("(.+?)\\s*-\\s*\\(([^()]+)\\)");
     private static final Pattern LEADING_TIME = Pattern.compile("(?i)^\\d{1,2}[:.]\\d{2}\\s*(?:[ap]\\.?m\\.?)?\\s*-\\s*");
+    // "Go It Alone by Jason Isbell & The 400 Unit" (Yarra Valley FM, 25 Dec 2026).
+    // Only for stations listed in TITLE_BY_ARTIST, so "Stand By Me" stays whole elsewhere.
+    private static final Pattern TITLE_BY_ARTIST_TEXT = Pattern.compile("(.+?)\\s+by\\s+(.+)");
+    private static final java.util.Set<String> TITLE_BY_ARTIST = new java.util.HashSet<>(java.util.Arrays.asList(
+            "yarra valley fm"));
     private static final Pattern AUTOMATION = Pattern.compile("(?i)\\basset (start|stop)\\b");
 
     /**
@@ -59,6 +64,11 @@ final class SongText {
         // "Grease-(Frankie Valli)": title, then the artist in brackets (2TVR).
         if (artist.isEmpty() && !title.contains(" - ")) {
             Matcher tb = TITLE_BRACKET_ARTIST.matcher(title);
+            if (tb.matches()) { artist = tb.group(2).trim(); title = tb.group(1).trim(); }
+        }
+        if (artist.isEmpty() && !title.contains(" - ") && stationName != null
+                && TITLE_BY_ARTIST.contains(stationName.trim().toLowerCase(java.util.Locale.ROOT))) {
+            Matcher tb = TITLE_BY_ARTIST_TEXT.matcher(title);
             if (tb.matches()) { artist = tb.group(2).trim(); title = tb.group(1).trim(); }
         }
         // A missing field written out as the word "null" (4RIM Boonah, 23 Dec 2026).
